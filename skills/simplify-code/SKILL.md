@@ -1,0 +1,60 @@
+---
+name: simplify-code
+description: "Simplify recently changed code (or a named scope) for clarity and maintainability while preserving exact behavior. Use when code works but is harder to read, maintain or extend than it should be."
+disable-model-invocation: true
+---
+
+Simplify code by reducing complexity while preserving exact behavior. The goal is not fewer lines but code a new team member understands faster than the original. Default scope is recently changed code; broaden it only when the user says so.
+
+## Process
+
+1. Read the project pointers (`CLAUDE.md` or `AGENTS.md`) and study the conventions, including the comment policy. Match neighboring code for import ordering, function style, naming, error handling and type annotation depth.
+2. Identify the target: recent changes unless a broader scope is given.
+3. Understand before touching (Chesterton's Fence): the code's responsibility, callers, callees, edge cases, error paths, the tests that define its behavior, and why it was written this way (check git blame). If you cannot answer, read more context first.
+4. Scan for opportunities (below).
+5. Apply one simplification at a time and run the tests after each. If tests pass, commit or continue; if they fail, revert that change and reconsider. Keep refactoring commits separate from feature or bug-fix changes. If a refactor would touch more than 500 lines, use automation (codemods, AST transforms) instead of hand edits.
+6. Verify: tests pass without modification, the build succeeds, linter and formatter pass, the diff is clean, and the result is genuinely easier to understand. If it is not, revert. Use `review-code` to review the result, unless the calling flow runs `review-code` right after.
+
+Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
+
+In a subagent you cannot reach the user: use the answers the orchestrator passed in, and return every other question this skill puts to the user to the orchestrator instead of asking it.
+
+Before every change ask: same output for every input, same error behavior, same side effects and ordering, existing tests pass unmodified. If you are not sure a change preserves behavior, do not make it.
+
+## Opportunities
+
+| Signal | Simplification |
+| --- | --- |
+| Nesting of 3 or more levels | Guard clauses or extracted helpers |
+| Functions over 50 lines with several responsibilities | Split into focused, well-named functions |
+| Nested ternaries | if/else, switch or a lookup object |
+| Boolean flag parameters | Options object or separate functions |
+| Same conditional repeated | A named predicate |
+| Generic, abbreviated or misleading names (`data`, `temp`, `usr`, a `get` that mutates) | Names that describe the content and behavior; abbreviations only when universal (`id`, `url`, `api`) |
+| Comments restating what the code does | Delete them; otherwise follow the project comment policy and do not add or keep comments the policy forbids |
+| Duplicated logic of 5 or more lines | Shared function |
+| Dead code (unreachable branches, unused variables, commented-out blocks) | Remove after confirming it is dead |
+| Wrappers that add nothing, factory-for-a-factory, strategy-with-one-strategy | Inline or replace with the direct approach |
+| Redundant type assertions | Remove |
+
+Prefer clarity over cleverness: a five-line if chain beats a one-line ternary chain, and a loop with a named map beats chained reduces with inline logic. Examples of safe rewrites: an `async` function that only returns `await x` becomes a plain function returning `x`; a manual loop that pushes matches becomes `filter`; `if (c) { return true; } return false;` becomes `return c;`; a Python dict built in a loop becomes a comprehension; nested conditionals become early raises. Prop drilling through intermediate components is a judgment call: flag it, do not auto-refactor.
+
+## Balance
+
+Over-simplification is a failure mode: inlining a helper that named a concept, merging unrelated functions, removing an abstraction that exists for extensibility or testability, optimizing for line count. Do not simplify code you do not understand, code that is already clean, performance-critical code where the simpler version is measurably slower, or code about to be rewritten.
+
+## Rationalizations
+
+- "It works, leave it": hard-to-read working code is hard to fix when it breaks.
+- "Fewer lines is simpler": simplicity is comprehension speed, not line count.
+- "Quickly simplify this unrelated code too": unscoped changes make noisy diffs and risk regressions.
+- "The author must have had a reason": maybe, so apply Chesterton's Fence, but complexity is often just residue of iteration under pressure.
+- "I'll refactor while adding the feature": mixed changes are harder to review and revert.
+
+## Red flags
+
+- A simplification that needs tests modified to pass, so behavior changed
+- A result longer and harder to follow than the original
+- Renames that follow your taste, not project conventions
+- Error handling removed to make code cleaner
+- Many simplifications batched into one hard-to-review commit, or refactors outside the task scope

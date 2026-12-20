@@ -1,0 +1,131 @@
+---
+name: review-code
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) against the repo's standards, the originating spec, security and the architecture, using one fresh-context reviewer per language. Light mode (default) reviews one ticket; full mode reviews the end of a flow. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+---
+
+Review the changes since a fixed point. Every reviewer starts with a fresh context window so axes and languages don't pollute each other; this skill aggregates their reports.
+
+The issue tracker should have been provided to you. If not, tell the user to run `/sdlcsb-setup`.
+
+In a subagent you cannot reach the user: use the answers the orchestrator passed in, and return every other question this skill puts to the user to the orchestrator instead of asking it.
+
+## Modes
+
+- **Light** (default, one ticket): one reviewer subagent per language present in the diff, each briefed with all four axes, plus your own floor-guard read of the diff.
+- **Full** (end of a flow, or when the user asks): parallel subagents for standards, spec, security, architecture, and one per language.
+- **Report-only**: either mode without the fix-up loop (step 6); nothing is changed or committed, and the findings are returned.
+
+Light: `implement`, each implementer subagent of `implement-spec`, `simplify-code` run on its own, `flow-code-fix`, `flow-desk-review` over its fixes, and `flow-code-optimize` for a local change. Full: `flow-code-release` (which `flow-code-feature`, `flow-code-port` and `flow-code-new-service` end in), `flow-code-optimize`, `flow-code-refactor`, and `implement-spec` when no calling flow runs the full review. Full report-only: `flow-desk-review` before its gate.
+
+## Reviewers
+
+Agents are referenced by name. When the harness has no such agent, give a fresh subagent the persona from the pack file `../../agents/<name>.md`. When the Skill tool refuses a skill this one names, read `../<name>/SKILL.md` and follow it. When the harness has no subagents, or you run inside a subagent (as `implement` does in a flow) and cannot spawn more, run the reviews one after another yourself, and fix Critical and Required findings yourself instead of delegating the fix-up.
+
+Pick the language reviewer by the extensions in the diff:
+
+| Files | Agent |
+| --- | --- |
+| `.go` | go-reviewer |
+| `.java` | java-reviewer |
+| `.kt`, `.kts` | kotlin-reviewer |
+| `.py` | python-reviewer (fastapi-reviewer when FastAPI is imported) |
+| `.rs` | rust-reviewer |
+| `.ts`, `.tsx`, `.js`, `.jsx` | typescript-reviewer (react-reviewer too for React `.tsx`/`.jsx`) |
+| `.dart` | flutter-reviewer |
+| anything else | code-reviewer |
+
+Security in full mode: security-auditor.
+
+### SQL and migrations
+
+When the diff has `.sql` files or migrations, paste this section into the brief of the reviewer for the language that owns the migrations, or of the standards reviewer when there is none (light mode: the code-reviewer that takes the `.sql` files). The reviewer reads the diff only and never connects to a database. It checks:
+
+- Lock-safe DDL on large tables: indexes created concurrently where the database supports it; a new column added nullable, backfilled, then set NOT NULL.
+- An applied migration is never edited; a change is a new migration.
+- Foreign-key columns are indexed.
+- Queries are parameterised.
+- Large tables page by keyset, not OFFSET.
+- Types fit the data: timestamps with time zone, exact decimals for money.
+- Every migration has a way back, or says why not.
+
+## Process
+
+### 1. Pin the fixed point
+
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.); `implement` and `implement-spec` pass it. If nobody specified one, ask for it.
+
+The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
+
+Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty before spawning anything.
+
+### 2. Identify the spec source
+
+Look for the originating spec, in this order:
+
+1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker document.
+2. A path the user passed as an argument.
+3. With the Atlas tracker: the task note whose `task` key is in the branch name (`find_notes` with `match: {"task": "<KEY>"}`).
+4. If nothing is found, ask the user where the spec is. If they say there isn't one, the spec axis is skipped and the report says "no spec available".
+
+### 3. Identify the standards sources
+
+Search the repo for every file that documents how code should be written: `CODING_STANDARDS.md` and `CONTRIBUTING.md` when they exist, and the pointers in `CLAUDE.md` or `AGENTS.md`, including the comment policy.
+
+On top of whatever the repo documents, the standards axis always carries the **smell baseline** below, a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+
+- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
+- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Skip anything tooling already enforces.
+
+Each smell reads *what it is* → *how to fix*:
+
+- **Mysterious Name**: a name that doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
+- **Duplicated Code**: the same logic shape in more than one hunk or file. → extract the shared shape.
+- **Feature Envy**: a method that reaches into another object's data more than its own. → move it onto the data it envies.
+- **Data Clumps**: the same few fields or params travelling together. → bundle them into one type.
+- **Primitive Obsession**: a primitive or string standing in for a domain concept. → give the concept its own small type.
+- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs. → polymorphism, or one shared map.
+- **Shotgun Surgery**: one logical change forces scattered edits across many files. → gather what changes together.
+- **Divergent Change**: one file edited for several unrelated reasons. → split so each module changes for one reason.
+- **Speculative Generality**: abstraction, parameters, or hooks for needs the spec doesn't have. → delete it.
+- **Message Chains**: long `a.b().c().d()` navigation. → hide the walk behind one method.
+- **Middle Man**: a class or function that mostly delegates onward. → call the real target direct.
+- **Refused Bequest**: a subclass that ignores or overrides most of what it inherits. → composition.
+
+### 4. Brief the reviewers
+
+Every brief carries both diff commands and the commit list, and ends with: "Check each finding against the callers, guards and tests that reach the code before reporting it, and drop it if they rule it out. Label a defect already present in the base separately from a regression this change introduces. Zero findings is a valid result: do not invent one. Label every finding Critical, Required, Optional or Nit."
+
+A brief names what to review; the reviewer decides what to report. Never tell a reviewer not to flag something.
+
+The four axes:
+
+- **Standards**: the standards files from step 3 and the smell baseline pasted in full (the reviewer has no other access to it). Report every place the diff violates a documented standard, citing the file and the rule, and any baseline smell, naming it and quoting the hunk. Documented-standard breaches can be hard; smells are judgement calls.
+- **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding.
+- **Security**: core checks on the diff: secrets in code or logs, input validated at boundaries, injection, output encoding, authentication and authorization where needed, external data treated as untrusted, new dependencies.
+- **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids from the ticket's `Plan:` line and report the plan elements the diff contradicts or leaves undone.
+
+**Light mode.** Spawn one language reviewer per language in the diff, in parallel, in the foreground, each given only its own files and all four axes. Then read the diff yourself for the floor-guard moves listed in the `tdd` skill (a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold) and add any hit as a finding.
+
+**Full mode.** Spawn in parallel, in the foreground:
+
+- a standards reviewer (code-reviewer persona) with the Standards brief;
+- a spec reviewer (code-reviewer persona) with the Spec brief, skipped when no spec exists;
+- security-auditor with the Security brief;
+- an architecture reviewer (code-reviewer persona) with the Architecture brief; with the `### Architecture diagrams` section, it calls the Skill tool with `architecture-plan` and runs Reconcile, report-only, for every service the diff touches, and reports each difference between plan and fact with the element id and the ticket key. Under 300 words;
+- one language reviewer per language in the diff, with the language-specific correctness, idiom and performance brief.
+
+Add your own floor-guard read of the diff.
+
+### 5. Aggregate
+
+Present the reports under `## Standards`, `## Spec`, `## Security`, `## Architecture` and one heading per language (light mode: one heading per language reviewer, findings tagged with their axis), verbatim or lightly cleaned. Do **not** merge or rerank findings: the axes are deliberately separate, and a change can pass one and fail another (code that follows every standard but implements the wrong thing, or does exactly what was asked and breaks the project's conventions).
+
+Within a report, order findings by leverage: correctness and security first, then structure, then the rest. End with one line: findings per axis by severity, and the worst issue within each axis. Don't pick a single winner across axes.
+
+### 6. Fix-up loop
+
+Severities: **Critical** blocks (security hole, data loss, broken functionality); **Required** must be addressed before merge; **Optional** is worth considering; **Nit** is minor and may be ignored.
+
+In report-only mode skip this step and return the aggregated report. Otherwise only Critical and Required findings enter the fix-up loop: hand them to one fresh implementer subagent, commit the fixes, and review the fix commits the same way, until none remain or two fix rounds have run. When Critical or Required findings remain after the second round, stop and hand them to the user. Optional and Nit are reported and left to the user.
+
+Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).

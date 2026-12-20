@@ -1,0 +1,571 @@
+{
+  "version": "0.1.0",
+  "sources": {
+    "pocock": {
+      "repo": "https://github.com/pdasilem/skills.git",
+      "ref": "atlas",
+      "sha": "88904a11ad916964120ea4cf47d8379fb08b5eea",
+      "env": "SDLCSB_SRC_POCOCK"
+    },
+    "osmani": {
+      "repo": "https://github.com/pdasilem/agent-skills.git",
+      "ref": "atlas",
+      "sha": "3a23cfbd56c9303043ee34c26282375c6de153bb",
+      "env": "SDLCSB_SRC_OSMANI"
+    }
+  },
+  "skills": [
+    {
+      "name": "grill-with-docs",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/grill-with-docs"
+      }
+    },
+    {
+      "name": "wayfinder",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/wayfinder"
+      }
+    },
+    {
+      "name": "triage",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/triage"
+      }
+    },
+    {
+      "name": "prototype",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/prototype"
+      }
+    },
+    {
+      "name": "research",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/research"
+      }
+    },
+    {
+      "name": "domain-modeling",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/domain-modeling"
+      }
+    },
+    {
+      "name": "codebase-design",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/codebase-design"
+      }
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/improve-codebase-architecture"
+      }
+    },
+    {
+      "name": "pr",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/pr"
+      }
+    },
+    {
+      "name": "retro",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/retro"
+      }
+    },
+    {
+      "name": "wizard",
+      "from": {
+        "source": "pocock",
+        "path": "skills/engineering/wizard"
+      }
+    },
+    {
+      "name": "grilling",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/grilling"
+      }
+    },
+    {
+      "name": "grill-me",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/grill-me"
+      }
+    },
+    {
+      "name": "handoff",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/handoff"
+      }
+    },
+    {
+      "name": "teach",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/teach"
+      }
+    },
+    {
+      "name": "to-questionnaire",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/to-questionnaire"
+      }
+    },
+    {
+      "name": "wait-what",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/wait-what"
+      }
+    },
+    {
+      "name": "writing-for-agents",
+      "from": {
+        "source": "pocock",
+        "path": "skills/productivity/writing-for-agents"
+      }
+    },
+    {
+      "name": "idea-refine",
+      "from": {
+        "source": "osmani",
+        "path": "skills/idea-refine"
+      }
+    },
+    {
+      "name": "doubt-driven-development",
+      "from": {
+        "source": "osmani",
+        "path": "skills/doubt-driven-development"
+      }
+    },
+    {
+      "name": "constraint-driven-development",
+      "from": {
+        "source": "osmani",
+        "path": "skills/constraint-driven-development"
+      }
+    },
+    {
+      "name": "security-and-hardening",
+      "from": {
+        "source": "osmani",
+        "path": "skills/security-and-hardening"
+      }
+    },
+    {
+      "name": "performance-optimization",
+      "from": {
+        "source": "osmani",
+        "path": "skills/performance-optimization"
+      }
+    },
+    {
+      "name": "accessibility-engineering",
+      "from": {
+        "source": "osmani",
+        "path": "skills/accessibility-engineering"
+      }
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "from": {
+        "source": "osmani",
+        "path": "skills/frontend-ui-engineering"
+      }
+    },
+    {
+      "name": "browser-testing-with-devtools",
+      "from": {
+        "source": "osmani",
+        "path": "skills/browser-testing-with-devtools"
+      }
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "from": {
+        "source": "osmani",
+        "path": "skills/ci-cd-and-automation"
+      }
+    },
+    {
+      "name": "deprecation-and-migration",
+      "from": {
+        "source": "osmani",
+        "path": "skills/deprecation-and-migration"
+      }
+    },
+    {
+      "name": "observability-and-instrumentation",
+      "from": {
+        "source": "osmani",
+        "path": "skills/observability-and-instrumentation"
+      }
+    },
+    {
+      "name": "api-and-interface-design",
+      "from": {
+        "source": "osmani",
+        "path": "skills/api-and-interface-design"
+      }
+    },
+    {
+      "name": "source-driven-development",
+      "from": {
+        "source": "osmani",
+        "path": "skills/source-driven-development"
+      }
+    },
+    {
+      "name": "context-engineering",
+      "from": {
+        "source": "osmani",
+        "path": "skills/context-engineering"
+      }
+    },
+    {
+      "name": "git-workflow-and-versioning",
+      "from": {
+        "source": "osmani",
+        "path": "skills/git-workflow-and-versioning"
+      }
+    },
+    {
+      "name": "tdd",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/tdd"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/test-driven-development"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/constraint-driven-development"
+        }
+      ]
+    },
+    {
+      "name": "review-code",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/code-review"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/code-review-and-quality"
+        },
+        {
+          "source": "osmani",
+          "path": "agents/code-reviewer.md"
+        },
+        {
+          "source": "osmani",
+          "path": "agents/security-auditor.md"
+        }
+      ]
+    },
+    {
+      "name": "implement",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/implement"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/incremental-implementation"
+        }
+      ]
+    },
+    {
+      "name": "implement-spec",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/implement-spec"
+        }
+      ]
+    },
+    {
+      "name": "to-spec",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/to-spec"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/spec-driven-development"
+        }
+      ]
+    },
+    {
+      "name": "to-tickets",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/to-tickets"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/planning-and-task-breakdown"
+        }
+      ]
+    },
+    {
+      "name": "diagnosing-bugs",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/diagnosing-bugs"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/debugging-and-error-recovery"
+        }
+      ]
+    },
+    {
+      "name": "launch-check",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "osmani",
+          "path": "skills/shipping-and-launch"
+        },
+        {
+          "source": "osmani",
+          "path": ".claude/commands/ship.md"
+        }
+      ]
+    },
+    {
+      "name": "simplify-code",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "osmani",
+          "path": "skills/code-simplification"
+        },
+        {
+          "source": "osmani",
+          "path": ".claude/commands/code-simplify.md"
+        }
+      ]
+    },
+    {
+      "name": "sdlcsb-setup",
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/setup-matt-pocock-skills"
+        }
+      ]
+    },
+    {
+      "name": "flow",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-new-service",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-add-service",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-feature",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-port",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-fix",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-legacy",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-refactor",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-optimize",
+      "overlay": true
+    },
+    {
+      "name": "flow-code-release",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-onboard",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-audit",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-review",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-triage",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-document",
+      "overlay": true
+    }
+  ],
+  "agents": [
+    {
+      "name": "code-reviewer",
+      "from": {
+        "source": "osmani",
+        "path": "agents/code-reviewer.md"
+      }
+    },
+    {
+      "name": "security-auditor",
+      "from": {
+        "source": "osmani",
+        "path": "agents/security-auditor.md"
+      }
+    },
+    {
+      "name": "test-engineer",
+      "from": {
+        "source": "osmani",
+        "path": "agents/test-engineer.md"
+      }
+    },
+    {
+      "name": "accessibility-auditor",
+      "from": {
+        "source": "osmani",
+        "path": "agents/accessibility-auditor.md"
+      }
+    },
+    {
+      "name": "web-performance-auditor",
+      "from": {
+        "source": "osmani",
+        "path": "agents/web-performance-auditor.md"
+      }
+    },
+    {
+      "name": "go-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "java-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "kotlin-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "python-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "rust-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "typescript-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "react-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "flutter-reviewer",
+      "overlay": true
+    },
+    {
+      "name": "fastapi-reviewer",
+      "overlay": true
+    }
+  ],
+  "rewrites": {
+    "setup-matt-pocock-skills": "sdlcsb-setup",
+    "code-review": "review-code",
+    "ask-matt": "flow",
+    "using-agent-skills": "flow",
+    "interview-me": "grilling",
+    "spec-driven-development": "to-spec",
+    "planning-and-task-breakdown": "to-tickets",
+    "incremental-implementation": "implement",
+    "test-driven-development": "tdd",
+    "debugging-and-error-recovery": "diagnosing-bugs",
+    "documentation-and-adrs": "domain-modeling",
+    "code-review-and-quality": "review-code",
+    "shipping-and-launch": "launch-check",
+    "code-simplification": "simplify-code"
+  },
+  "dropped": [
+    "ask-matt",
+    "using-agent-skills",
+    "interview-me",
+    "spec-driven-development",
+    "planning-and-task-breakdown",
+    "incremental-implementation",
+    "test-driven-development",
+    "debugging-and-error-recovery",
+    "documentation-and-adrs",
+    "code-review-and-quality",
+    "code-review",
+    "setup-matt-pocock-skills",
+    "shipping-and-launch",
+    "code-simplification"
+  ],
+  "commandRewrites": {
+    "spec": "to-spec",
+    "plan": "to-tickets",
+    "build": "implement",
+    "test": "tdd",
+    "review": "review-code",
+    "ship": "launch-check",
+    "code-simplify": "simplify-code",
+    "constraints": "constraint-driven-development",
+    "webperf": "performance-optimization",
+    "a11y": "accessibility-engineering"
+  }
+}

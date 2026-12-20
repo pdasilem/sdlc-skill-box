@@ -1,0 +1,17 @@
+{
+  "name": "sdlc-skill-box",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Build tooling of the sdlcsb skill pack",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check && node scripts/check-manifests.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "pin": "node scripts/pin.mjs"
+  }
+}

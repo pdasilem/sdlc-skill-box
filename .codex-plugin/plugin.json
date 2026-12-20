@@ -1,0 +1,29 @@
+{
+  "name": "sdlcsb",
+  "version": "0.1.0",
+  "description": "Spec-driven SDLC skill box: one skill per job, flows for code and desk work, and language reviewer agents.",
+  "author": {
+    "name": "pdasilem",
+    "url": "https://github.com/pdasilem"
+  },
+  "homepage": "https://github.com/pdasilem/sdlc-skill-box",
+  "repository": "https://github.com/pdasilem/sdlc-skill-box",
+  "license": "MIT",
+  "keywords": [
+    "sdlc",
+    "skills",
+    "workflow",
+    "tdd",
+    "code-review",
+    "spec-driven"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SDLC Skill Box",
+    "shortDescription": "Spec-driven SDLC skills",
+    "longDescription": "Spec-driven SDLC skill box: one skill per job, flows for code and desk work, and language reviewer agents.",
+    "developerName": "pdasilem",
+    "category": "Developer Tools",
+    "capabilities": []
+  }
+}

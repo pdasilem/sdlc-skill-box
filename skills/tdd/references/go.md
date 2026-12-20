@@ -1,0 +1,7 @@
+# Go
+
+- **Runner**: `go test ./...`. One test: `go test -run '^TestName$' ./path/to/pkg`; one row of a table: `-run '^TestName$/case_name'`.
+- **Parametrised**: a table-driven test. A slice of structs with a name, the input and a literal `want`, and one `t.Run(tc.name, ...)` subtest per row. Since Go 1.22 every loop iteration has its own variable, so the subtest closure uses the row directly, also under `t.Parallel()`.
+- **Fuzz**: `func FuzzName(f *testing.F)` seeds the corpus with `f.Add(...)` and checks invariants in `f.Fuzz(func(t *testing.T, ...) {...})`. Run it with `go test -fuzz=FuzzName -fuzztime 30s`. A failing input is written to `testdata/fuzz/FuzzName/` and replays on every plain `go test`: commit it as the regression case.
+- **Time**: `testing/synctest`, generally available since Go 1.25 (Go 1.27 is the current release). `synctest.Test(t, func(t *testing.T) {...})` runs the test in a bubble whose `time` functions use a fake clock that jumps forward once every goroutine in the bubble is blocked; `synctest.Wait()` waits for that point. Go 1.27 adds `synctest.Sleep` (`time.Sleep` plus `Wait`) and `httptest.NewTestServer`, an in-memory server for bubbles. Check the `go` line in `go.mod` first; below 1.25, inject the clock.
+- **Coverage**: `go test -cover ./...` for a percentage; `go test -coverprofile=cover.out ./...`, then `go tool cover -func=cover.out` or `-html=cover.out`.
