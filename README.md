@@ -20,7 +20,7 @@
 
 - An attempt to take the best of two good skill packs and merge them into one.
 - End-to-end flows for the different ways a developer works. The free mode stays: any skill can be run by hand, step by step.
-- 14 flows take a task through with one command: interview, spec, tickets, implementation, review, release. Interviews and approvals run in the main session, the rest of the work in subagents.
+- 15 flows take a task through with one command: an agreement on the flow, interview, spec, implementation, review, release. Interviews and approvals run in the main session, the rest of the work in subagents.
 - Review per language: 9 language reviewers and 5 personas (code, security, tests, accessibility, web performance).
 - Works in Claude Code, Codex, Gemini CLI and any agent that supports Agent Skills. With [Atlas](https://github.com/pdasilem/elyvo-atlas/releases), tasks, documents and C4 diagrams live in a notes vault.
 
@@ -28,7 +28,7 @@
 
 1. Install the pack for your agent (table below).
 2. In the project root run `/sdlcsb-setup`: tracker (GitHub, GitLab or [Atlas](https://github.com/pdasilem/elyvo-atlas/releases)), labels, documents, diagrams, comment policy, git workflow.
-3. Describe the task: `/flow <what needs doing>`. The router picks a flow and walks you through it.
+3. Describe the task: `/flow <what needs doing>`. The router picks a flow, agrees it with you and walks you through it.
 
 | Agent | Install | Update |
 |---|---|---|
@@ -42,27 +42,27 @@
 ```mermaid
 flowchart LR
   S["/sdlcsb-setup"] --> F["/flow task"]
-  F --> I["interview and spec"] --> G1{{"you approve the spec"}}
-  G1 --> T["tickets"] --> G2{{"you approve the tickets"}}
-  G2 --> M["implementation in subagents, light review per ticket"]
-  M --> R["full review"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"]
+  F --> G0{{"you approve the flow and its steps"}} --> I["interview and spec with its steps"] --> G1{{"you approve the spec"}}
+  G1 --> M["implementation in a subagent, light review"]
+  M --> R["full review"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
 ```
 
-Every ticket gets a light review: one reviewer per language in the diff. At the end of a flow come a full review by parallel reviewers and a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
+One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets a light review: one reviewer per language in the diff. At the end of a flow come a full review by parallel reviewers and a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
 
 ## Flows
 
 | Flow | Type | When |
 |---|---|---|
-| [`flow-code-new-service`](skills/flow-code-new-service/SKILL.md) | code | a new service or system from scratch in a new workspace |
+| [`flow-code-new-service`](skills/flow-code-new-service/SKILL.md) | code | the skeleton of a new service or system in a new workspace |
 | [`flow-code-add-service`](skills/flow-code-add-service/SKILL.md) | code | one more service in an already configured workspace |
 | [`flow-code-feature`](skills/flow-code-feature/SKILL.md) | code | a feature in an existing workspace, or a tracker task by key |
-| [`flow-code-port`](skills/flow-code-port/SKILL.md) | code | a staged rewrite in another language, same behaviour |
+| [`flow-code-port`](skills/flow-code-port/SKILL.md) | code | a task of a staged rewrite in another language, same behaviour |
 | [`flow-code-fix`](skills/flow-code-fix/SKILL.md) | code | a bug or a small change |
 | [`flow-code-legacy`](skills/flow-code-legacy/SKILL.md) | code | a workspace without tests where any edit risks a regression |
 | [`flow-code-refactor`](skills/flow-code-refactor/SKILL.md) | code | restructuring a module, outside behaviour unchanged |
 | [`flow-code-optimize`](skills/flow-code-optimize/SKILL.md) | code | a feature that is slow, heavy or overloaded with branches |
 | [`flow-code-release`](skills/flow-code-release/SKILL.md) | code | finished work going into a pull request or a release |
+| [`flow-desk-decompose`](skills/flow-desk-decompose/SKILL.md) | desk | large work split into the tasks of an epic; a new service from scratch; a port of a service |
 | [`flow-desk-onboard`](skills/flow-desk-onboard/SKILL.md) | desk | getting into a multi-service or single-service workspace |
 | [`flow-desk-audit`](skills/flow-desk-audit/SKILL.md) | desk | assessing codebase quality, web performance and accessibility included |
 | [`flow-desk-review`](skills/flow-desk-review/SKILL.md) | desk | reviewing code that is already written |
@@ -73,7 +73,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 
 ## Skills
 
-58 skills: 44 grouped by job below, plus 14 flows.
+56 skills: 41 grouped by job below, plus 15 flows.
 
 <details>
 <summary><b>Setup and routing</b> (2)</summary>
@@ -81,19 +81,18 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 | Skill | What it does |
 |---|---|
 | [`sdlcsb-setup`](skills/sdlcsb-setup/SKILL.md) | Configures a workspace once: tracker, labels, domain docs, diagrams, comment policy, git workflow |
-| [`flow`](skills/flow/SKILL.md) | Router: picks one of the 14 flows from the request and runs it |
+| [`flow`](skills/flow/SKILL.md) | Router: picks one of the 15 flows from the request and runs it |
 
 </details>
 
 <details>
-<summary><b>Interview</b> (7)</summary>
+<summary><b>Interview</b> (6)</summary>
 
 | Skill | What it does |
 |---|---|
 | [`grilling`](skills/grilling/SKILL.md) | Interview engine: rounds of numbered questions with recommended answers |
 | [`grill-me`](skills/grill-me/SKILL.md) | The interview without records |
 | [`grill-with-docs`](skills/grill-with-docs/SKILL.md) | Interview that records terms in GLOSSARY and decisions as ADRs |
-| [`wayfinder`](skills/wayfinder/SKILL.md) | Maps work larger than one session as decision tickets |
 | [`idea-refine`](skills/idea-refine/SKILL.md) | Turns a raw idea into a sharp concept |
 | [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | Adversarial fresh-context review of every non-trivial decision |
 | [`wait-what`](skills/wait-what/SKILL.md) | Re-pitches the last message in simple language |
@@ -101,22 +100,20 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 </details>
 
 <details>
-<summary><b>Spec and tickets</b> (2)</summary>
+<summary><b>Spec</b> (1)</summary>
 
 | Skill | What it does |
 |---|---|
-| [`to-spec`](skills/to-spec/SKILL.md) | Turns the conversation into a spec; approval only in a later turn |
-| [`to-tickets`](skills/to-tickets/SKILL.md) | Cuts a spec into tracer-bullet tickets with blocking edges |
+| [`to-spec`](skills/to-spec/SKILL.md) | Turns the conversation into a spec with the steps of the work; approval only in a later turn |
 
 </details>
 
 <details>
-<summary><b>Implementation</b> (4)</summary>
+<summary><b>Implementation</b> (3)</summary>
 
 | Skill | What it does |
 |---|---|
-| [`implement`](skills/implement/SKILL.md) | Implements one ticket test-first, reviews it light, closes it |
-| [`implement-spec`](skills/implement-spec/SKILL.md) | Implements a whole spec on one integration branch with parallel subagents |
+| [`implement`](skills/implement/SKILL.md) | Implements one task by its approved spec, step by step and test-first, and reviews it light |
 | [`tdd`](skills/tdd/SKILL.md) | Red-green loop at agreed seams, with anti-patterns, floor-guard, good-test rules and Rust, Java, Go and Kotlin references |
 | [`simplify-code`](skills/simplify-code/SKILL.md) | Simplifies recently changed code, behaviour unchanged |
 
@@ -127,7 +124,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 
 | Skill | What it does |
 |---|---|
-| [`review-code`](skills/review-code/SKILL.md) | Light review per ticket, full review at the end of a flow, a report-only mode without fixes, at most two fix rounds |
+| [`review-code`](skills/review-code/SKILL.md) | Light review per task, full review at the end of a flow, a report-only mode without fixes, at most two fix rounds |
 | [`launch-check`](skills/launch-check/SKILL.md) | Parallel reviewers or a reused full review, the security checklist, go or no-go and a rollback plan |
 | [`pr`](skills/pr/SKILL.md) | Writes a pull request body |
 | [`retro`](skills/retro/SKILL.md) | Retrospective of a session for the agent environment |
@@ -189,7 +186,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 
 ## Atlas and C4 (optional)
 
-With [Atlas](https://github.com/pdasilem/elyvo-atlas/releases), tasks, the glossary, ADRs and specs are notes in a vault, and LikeC4 diagrams are kept in two layers: `fact/` is the code as it is, `plan/` the target state. Flows draw the fact when you onboard a project, design changes in the plan, tie them to tickets and reconcile plan with fact in review and release. [Atlas](https://github.com/pdasilem/elyvo-atlas/releases) installs the diagram skills from its LikeC4 settings.
+With [Atlas](https://github.com/pdasilem/elyvo-atlas/releases), tasks, the glossary, ADRs and specs are notes in a vault, and LikeC4 diagrams are kept in two layers: `fact/` is the code as it is, `plan/` the target state. Flows draw the fact when you onboard a project, design changes in the plan, tie them to tasks and reconcile plan with fact in review and release. [Atlas](https://github.com/pdasilem/elyvo-atlas/releases) installs the diagram skills from its LikeC4 settings.
 
 ## Versions
 

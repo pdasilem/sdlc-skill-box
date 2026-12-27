@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) against the repo's standards, the originating spec, security and the architecture, using one fresh-context reviewer per language. Light mode (default) reviews one ticket; full mode reviews the end of a flow. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) against the repo's standards, the originating spec, security and the architecture, using one fresh-context reviewer per language. Light mode (default) reviews one task; full mode reviews the end of a flow. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Review the changes since a fixed point. Every reviewer starts with a fresh context window so axes and languages don't pollute each other; this skill aggregates their reports.
@@ -11,11 +11,11 @@ In a subagent you cannot reach the user: use the answers the orchestrator passed
 
 ## Modes
 
-- **Light** (default, one ticket): one reviewer subagent per language present in the diff, each briefed with all four axes, plus your own floor-guard read of the diff.
+- **Light** (default, one task): one reviewer subagent per language present in the diff, each briefed with all four axes, plus your own floor-guard read of the diff.
 - **Full** (end of a flow, or when the user asks): parallel subagents for standards, spec, security, architecture, and one per language.
 - **Report-only**: either mode without the fix-up loop (step 6); nothing is changed or committed, and the findings are returned.
 
-Light: `implement`, each implementer subagent of `implement-spec`, `simplify-code` run on its own, `flow-code-fix`, `flow-desk-review` over its fixes, and `flow-code-optimize` for a local change. Full: `flow-code-release` (which `flow-code-feature`, `flow-code-port` and `flow-code-new-service` end in), `flow-code-optimize`, `flow-code-refactor`, and `implement-spec` when no calling flow runs the full review. Full report-only: `flow-desk-review` before its gate.
+Light: `implement` (the review of `flow-code-fix` included), `simplify-code` run on its own, `flow-desk-review` over its fixes, and `flow-code-optimize` for a local change. Full: `flow-code-release` (which `flow-code-feature`, `flow-code-port` and `flow-code-new-service` end in), `flow-code-optimize` and `flow-code-refactor`. Full report-only: `flow-desk-review` before its gate.
 
 ## Reviewers
 
@@ -52,7 +52,7 @@ When the diff has `.sql` files or migrations, paste this section into the brief 
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.); `implement` and `implement-spec` pass it. If nobody specified one, ask for it.
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.); `implement` passes it. If nobody specified one, ask for it.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
@@ -102,7 +102,7 @@ The four axes:
 - **Standards**: the standards files from step 3 and the smell baseline pasted in full (the reviewer has no other access to it). Report every place the diff violates a documented standard, citing the file and the rule, and any baseline smell, naming it and quoting the hunk. Documented-standard breaches can be hard; smells are judgement calls.
 - **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding.
 - **Security**: core checks on the diff: secrets in code or logs, input validated at boundaries, injection, output encoding, authentication and authorization where needed, external data treated as untrusted, new dependencies.
-- **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids from the ticket's `Plan:` line and report the plan elements the diff contradicts or leaves undone.
+- **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids the spec lists and report the plan elements the diff contradicts or leaves undone.
 
 **Light mode.** Spawn one language reviewer per language in the diff, in parallel, in the foreground, each given only its own files and all four axes. Then read the diff yourself for the floor-guard moves listed in the `tdd` skill (a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold) and add any hit as a finding.
 
@@ -111,7 +111,7 @@ The four axes:
 - a standards reviewer (code-reviewer persona) with the Standards brief;
 - a spec reviewer (code-reviewer persona) with the Spec brief, skipped when no spec exists;
 - security-auditor with the Security brief;
-- an architecture reviewer (code-reviewer persona) with the Architecture brief; with the `### Architecture diagrams` section, it calls the Skill tool with `architecture-plan` and runs Reconcile, report-only, for every service the diff touches, and reports each difference between plan and fact with the element id and the ticket key. Under 300 words;
+- an architecture reviewer (code-reviewer persona) with the Architecture brief; with the `### Architecture diagrams` section, it calls the Skill tool with `architecture-plan` and runs Reconcile, report-only, for every service the diff touches, and reports each difference between plan and fact with the element id and the task key. Under 300 words;
 - one language reviewer per language in the diff, with the language-specific correctness, idiom and performance brief.
 
 Add your own floor-guard read of the diff.

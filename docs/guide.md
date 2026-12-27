@@ -1,12 +1,12 @@
 # SDLC skill box (sdlcsb): guide
 
-This guide describes the sdlcsb pack as it is built: what it is, which skills and agents it ships, how the 14 flows run, how it works with Atlas and C4 diagrams, and how to install and update it. Every claim was checked against the skill files of the pack; the details of a skill are in its `SKILL.md`.
+This guide describes the sdlcsb pack as it is built: what it is, which skills and agents it ships, how the 15 flows run, how it works with Atlas and C4 diagrams, and how to install and update it. Every claim was checked against the skill files of the pack; the details of a skill are in its `SKILL.md`.
 
 ## 1. What the SDLC skill box is
 
-sdlcsb is a spec-driven SDLC skill pack for coding agents: one skill per job, 14 flows for code and desk work, and reviewer agents for the main languages. The pipeline is the same for every task: interview, written spec, your explicit approval, tickets, implementation, review, and for releases a launch check. A flow stops at every human decision and waits for an explicit answer; silence is not approval.
+sdlcsb is a spec-driven SDLC skill pack for coding agents: one skill per job, 15 flows for code and desk work, and reviewer agents for the main languages. Every flow starts with an agreement: the agent names the type and size of the task, the flow and its steps, and waits for your approval. Then comes an interview, a written spec with the steps of the work, your explicit approval, implementation, review, and for releases a launch check. A flow stops at every human decision and waits for an explicit answer; silence is not approval.
 
-**Where it comes from.** The pack is assembled from two public packs, Matt Pocock `mattpocock/skills` and Addy Osmani `addyosmani/agent-skills`, from their forks with Atlas edits (branch `atlas`, pinned by commit in `src/manifest.json`). Where both packs had a skill for the same job, one assembled skill replaced them: `tdd`, `review-code`, `implement`, `to-spec`, `to-tickets`, `diagnosing-bugs`. `implement-spec` is adapted from Pocock only; `launch-check` and `simplify-code` are assembled from Osmani's skills and commands. The language reviewer agents are adapted from the ECC pack of Affaan Mustafa. The flows, the router and `sdlcsb-setup` are the pack's own. Atlas support means: Atlas as a tracker (notes in a vault) and LikeC4 plan and fact diagrams used in planning, implementation and review (section 5). GitHub and GitLab trackers work without Atlas.
+**Where it comes from.** The pack is assembled from two public packs, Matt Pocock `mattpocock/skills` and Addy Osmani `addyosmani/agent-skills`, from their forks with Atlas edits (branch `atlas`, pinned by commit in `src/manifest.json`). Where both packs had a skill for the same job, one assembled skill replaced them: `tdd`, `review-code`, `implement`, `to-spec`, `diagnosing-bugs`. `launch-check` and `simplify-code` are assembled from Osmani's skills and commands. The language reviewer agents are adapted from the ECC pack of Affaan Mustafa. The flows, the router and `sdlcsb-setup` are the pack's own. Atlas support means: Atlas as a tracker (notes in a vault) and LikeC4 plan and fact diagrams used in planning, implementation and review (section 5). GitHub and GitLab trackers work without Atlas.
 
 **Base model: the workspace.**
 
@@ -18,7 +18,7 @@ sdlcsb is a spec-driven SDLC skill pack for coding agents: one skill per job, 14
 - `GLOSSARY` and ADRs are not created up front: `grill-with-docs` writes them through `domain-modeling` when a term or decision settles.
 - Flows and skills read these pointers; they never invent label names. When the block is missing, run `sdlcsb-setup` first.
 
-Skills that run only when you call them by name: `flow` and all 14 flows, `sdlcsb-setup`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `launch-check`, `simplify-code`, `grill-me`, `grill-with-docs`, `handoff`, `improve-codebase-architecture`, `retro`, `triage`, `teach`, `to-questionnaire`, `wait-what`, `wayfinder`. The other skills the agent may also pick up on its own. In Claude Code the plugin prefix applies to names (for example `sdlcsb:flow`).
+Skills that run only when you call them by name: `flow` and all 15 flows, `sdlcsb-setup`, `to-spec`, `implement`, `launch-check`, `simplify-code`, `grill-me`, `grill-with-docs`, `handoff`, `improve-codebase-architecture`, `retro`, `triage`, `teach`, `to-questionnaire`, `wait-what`. The other skills the agent may also pick up on its own. In Claude Code the plugin prefix applies to names (for example `sdlcsb:flow`).
 
 ## 2. Skills in brief
 
@@ -32,16 +32,13 @@ mindmap
       grilling
       grill-me
       grill-with-docs
-      wayfinder
       idea-refine
       doubt-driven-development
       wait-what
-    Spec and tickets
+    Spec
       to-spec
-      to-tickets
     Implementation
       implement
-      implement-spec
       tdd
       simplify-code
     Review and release
@@ -90,14 +87,14 @@ mindmap
       language reviewers
 ```
 
-The 14 flows and the router are in section 3, the agents are below the tables.
+The 15 flows and the router are in section 3, the agents are below the tables.
 
 ### Setup and routing
 
 | Skill | What it does | When |
 |---|---|---|
 | `sdlcsb-setup` | Writes the per-workspace configuration (the Agent skills block, tracker, labels, domain docs, diagrams, comment policy, git workflow, large-output rule) | Once, in the workspace root, before the first flow |
-| `flow` | Router: reads the request, picks one of the 14 flows and runs it; with no fitting flow it shows the scenarios or names the skills to run | Start of any task you cannot place yourself |
+| `flow` | Router: reads the request, picks one of the 15 flows and runs it from the start agreement; with no fitting flow it shows the scenarios or names the skills to run | Start of any task you cannot place yourself |
 
 ### Interview
 
@@ -106,24 +103,21 @@ The 14 flows and the router are in section 3, the agents are below the tables.
 | `grilling` | The interview engine: rounds of numbered questions with a recommended answer for each, over the frontier of the decision tree; facts are looked up by subagents, decisions are yours | Called by grill-me and grill-with-docs |
 | `grill-me` | The interview without records | No working directory: a plan, a design, a text |
 | `grill-with-docs` | The interview that also records terms in GLOSSARY and decisions as ADRs (through domain-modeling); with Atlas diagrams it runs architecture-plan Design for each resolved decision | Any idea or task in a working directory |
-| `wayfinder` | Plans a chunk of work larger than one session as a map of decision tickets in the tracker, resolved one at a time; the result is decisions, not code | A huge effort that does not fit one session |
 | `idea-refine` | Turns a raw idea into a sharp concept through divergent and convergent thinking | The idea is still vague |
 | `doubt-driven-development` | Subjects every non-trivial decision to a fresh-context adversarial review before it stands | Stakes are high or the code is unfamiliar |
 | `wait-what` | Re-pitches the last message in simple technical English with the glossary vocabulary | The agent lost you |
 
-### Spec and tickets
+### Spec
 
 | Skill | What it does | When |
 |---|---|---|
-| `to-spec` | Turns the conversation into a spec with seams, boundaries (Always, Ask first, Never) and testing decisions; a change matrix and a builder check when the calling flow asks for them (a fresh subagent reads the draft as an implementer who cannot ask, and its questions come to you before the spec is shown); approval only in a later turn than the draft; a delta spec for a shipped feature; with Atlas diagrams runs Design and quotes plan ids | After the interview |
-| `to-tickets` | Cuts the spec into tracer-bullet tickets with blocking edges, phases and checkpoints; a ticket that shares something with another gets an Interfaces block (Consumes and Produces, exact names and types); publishes them to the tracker; with Atlas diagrams gives every ticket a Plan line and runs Tie to tickets | After to-spec |
+| `to-spec` | Turns the conversation into a spec in the body of its task, with seams, the Steps of the work, boundaries (Always, Ask first, Never) and testing decisions; a short spec (cause, behaviour, files, what does not change) for flow-code-fix and a local change in flow-code-optimize; a change matrix and a builder check when the calling flow asks for them (a fresh subagent reads the draft as an implementer who cannot ask, and its questions come to you before the spec is shown); approval only in a later turn than the draft, then the task gets ready-for-agent; a delta spec for a shipped feature; with Atlas diagrams runs Design, quotes plan ids and after the approval runs Tie to tickets | After the interview |
 
 ### Implementation
 
 | Skill | What it does | When |
 |---|---|---|
-| `implement` | One ticket or small piece of work: takes the ticket, builds in small committed increments through tdd, runs review-code light, closes the ticket, releases dependents | One ticket per fresh session or subagent |
-| `implement-spec` | The whole spec: task graph, one integration branch, a fresh implementer subagent per frontier ticket in its own worktree that runs review-code light over its own commits, a merger subagent, review-code full at the end unless the calling flow runs it | When orchestrating suits you better than driving each ticket |
+| `implement` | One task by its approved spec: checks that the task has a spec of its own and the role ready-for-agent, takes it, goes through the Steps (step, check, commit, checkbox), continues interrupted work at the first step without a checkbox, runs review-code light; does not close the task | One fresh subagent per task |
 | `tdd` | Red-green loop at pre-agreed seams; scenario table, test pyramid, anti-patterns, floor-guard moves, characterisation tests for legacy code; good-test rules (name the change that would break the test; no change detectors, source reading, framework tests, mock assertions or test-only production code); for Rust, Java, Go and Kotlin a language reference read only for that language | Building test-first or fixing a bug with a reproducing test |
 | `simplify-code` | Simplifies recently changed code for clarity while preserving exact behavior, one change at a time with tests after each; ends with review-code unless the calling flow runs it right after | Code works but is harder to read than it should be |
 
@@ -131,7 +125,7 @@ The 14 flows and the router are in section 3, the agents are below the tables.
 
 | Skill | What it does | When |
 |---|---|---|
-| `review-code` | Review since a fixed point by fresh-context reviewers: light per ticket, full at the end of a flow, either one report-only without the fix loop; Critical and Required findings go through a fix loop of at most two rounds (section 6) | After implementation; called by implement, implement-spec and the flows (section 6) |
+| `review-code` | Review since a fixed point by fresh-context reviewers: light per task, full at the end of a flow, either one report-only without the fix loop; Critical and Required findings go through a fix loop of at most two rounds (section 6) | After implementation; called by implement and the flows (section 6) |
 | `launch-check` | Parallel code, security, test and language reviewers and the pre-launch checklist with the security checklist of security-and-hardening, merged into a go or no-go with a rollback plan; with a full review report of the same change it reuses that report and runs only test-engineer (section 6) | Before production |
 | `pr` | Writes a pull request body: the smallest visual, before and after evidence, reversibility | When a pull request is written |
 | `retro` | Retrospective of a session: what to change in the agent environment (checks, standards, pointers) so the next run goes better | End of a session |
@@ -210,21 +204,40 @@ In `launch-check` a reviewer you defined yourself in `.claude/agents/` or `~/.cl
 
 ## 3. Flows
 
-`flow` is the router. It first runs `GUIDE-SYNC.md` (only when the `### Issue tracker` section of the agent file names Atlas, see section 7), then reads your request, picks exactly one flow, says which and why in one line, and invokes it. When two flows fit it asks. When none fits it uses the scenarios of section 4, or names the skills to run in order and waits for your confirmation.
+`flow` is the router. It reads your request, picks exactly one flow and runs it. When two flows fit it asks. A flow called directly works the same way: the first step of every flow is the start agreement. When none fits it uses the scenarios of section 4, or names the skills to run in order and waits for your confirmation.
+
+**Start agreement (`START.md`).** The agent reads the request, the task, the code and the documents, writes nothing, and shows in one message the type and size of the task, the flow and why, its steps, the steps it proposes to skip and why, and the key of the task or the title of a new one. After your approval it refreshes the vault guide (section 7), creates the task when the flow needs one, and starts. The approval also covers the flows the agreed flow calls in its steps. A step is skipped only when you approved it there or said so later. The agent proposes to start at the implementation only when the task has the role `ready-for-agent` and a spec of its own. When the type or size turns out different on the way, it stops and agrees anew.
+
+**Size.** One result you check as a whole is one task. Several results checked separately go to `flow-desk-decompose`, and so do a new service from scratch and a port of a service. An edit with no result of its own is not a task: when work is split it goes into the task it belongs to, and when the agent finds it during the work it is a line in the report, never an addition to the approved spec.
+
+**Cards.** The code flows create a task when you gave no key, except `flow-code-release`, which works on the task it releases; `flow-desk-document` creates one too. The other flows run without a card, unless you gave the key of a task for this very work: then they take it and close it. The task `flow-desk-decompose` splits becomes the epic; the item `flow-desk-triage` triages and the task whose code `flow-desk-review` reviews are what the flow works on, not its card. These flows do not take them and do not run `CLOSE.md` for them. An epic only groups tasks: it holds no spec and no plan, and only `flow-desk-decompose` creates it.
+
+**Roles.**
+
+| When | Role | Stage in Atlas |
+|---|---|---|
+| The task is created, no spec yet | `needs-info` | `backlog` |
+| You approved the spec of this task | `ready-for-agent` | `todo` |
+| The task is taken into implementation | unchanged | `in-progress` |
+| The implementation raised a question and you postponed it | `needs-info` | `backlog` |
+| The change is merged | unchanged | `done` |
+
+**Closing (`CLOSE.md`).** A task is closed after its change is merged into the main branch; until then it stays in progress, even when the review is clean. The last step of the flow checks the merge; when there is none yet, the agent says the task waits for it and closes it once you report the merge and the check confirms it. For work done straight in the main branch the commit is the merge; a document in the Atlas vault is closed when you accept it. The epic is closed with its last task. The agent then names the next unblocked task of the epic and does not start it.
 
 **Code flows** change code. **Desk flows** produce knowledge, decisions or documents; `flow-desk-audit` and `flow-desk-review` continue into fixes only after your decision.
 
 | Flow | Kind | Use for |
 |---|---|---|
-| `flow-code-new-service` | code | A new service or system from scratch in a new workspace. |
+| `flow-code-new-service` | code | The skeleton of a new service or system in a new workspace; the whole service starts with `flow-desk-decompose`. |
 | `flow-code-add-service` | code | One more service, an existing repository, joins an already configured workspace. |
 | `flow-code-feature` | code | A feature, including one spanning several services, configs and deploy files, from a request or a tracker task key. |
-| `flow-code-port` | code | A staged rewrite of a service in another language, same behaviour, contracts and data compatibility; the old service stays the reference until traffic moves. |
+| `flow-code-port` | code | One task of a staged rewrite of a service in another language, same behaviour, contracts and data compatibility; the old service stays the reference until traffic moves. The whole port starts with `flow-desk-decompose`. |
 | `flow-code-fix` | code | A bug or a small change with a regression test and a review. |
 | `flow-code-legacy` | code | A workspace without tests where any edit risks a regression. |
 | `flow-code-refactor` | code | Restructuring a module whose outside behaviour stays the same. |
 | `flow-code-optimize` | code | Making a working feature faster, lighter or simpler, with evidence: performance, memory, SQL, web performance, or removing branches and settings. |
 | `flow-code-release` | code | Finished work going into a pull request or a release. |
+| `flow-desk-decompose` | desk | Large work with several separately checked results, split into the tasks of an epic; a new service from scratch; a port of a service. |
 | `flow-desk-onboard` | desk | The first day in a workspace, multi-service (services, config repos, charts, clients) or a single service. |
 | `flow-desk-audit` | desk | Assessing a codebase before development, at a handover or for tech-debt planning: architecture, security, performance, the quality bar, and for web UIs performance and accessibility. |
 | `flow-desk-review` | desk | Reviewing code that already exists (a branch, a pull request, changes since a commit) and turning the agreed findings into fixes. |
@@ -233,68 +246,66 @@ In `launch-check` a reviewer you defined yourself in `.claude/agents/` or `~/.cl
 
 **Run rules for every flow.**
 
-- Main session: interviews, specs, approvals. Fresh subagents: implementation (one per ticket) and reviews. Without subagents the same steps run in order in the main session.
+- Main session: interviews, specs, approvals. Fresh subagents: implementation (one for the task) and reviews. Without subagents the same steps run in order in the main session.
 - Stop at every gate and wait for an explicit answer. The spec needs approval in a later turn than the draft.
 - A subagent never asks you anything: it works with the answers the main session passed in and returns every other question to the orchestrator. `flow-code-legacy` and `flow-code-refactor` confirm the seams for the characterisation tests with you in the main session before the `tdd` subagents start.
-- The ticket lifecycle (take a ticket, check blockers, close it, release dependents) belongs to `implement` and `implement-spec`; flows do not repeat it, except `flow-code-fix`, which takes and closes the ticket itself in its `diagnosing-bugs` and `tdd` branches.
-- Git (commit, push, a pull or merge request, a tag) follows the `### Git workflow` block. Without it, a flow asks you once in the main session, before it dispatches the work (the first `implement` or `implement-spec`; in `flow-code-fix` step 2; in `flow-code-release` step 1, unless the calling flow already asked), whether to commit, push, open a PR or MR and tag, and when tagging, in what format, and passes the answer to every subagent; a skill run on its own asks the same once before the first git action of the run.
-- `flow-code-new-service`, `flow-code-feature` and `flow-code-port` end with `simplify-code` and hand off to `flow-code-release`, which owns the full review, the launch check, the pull request and the tag; `implement-spec` then runs without its own full review. `simplify-code` skips its own review whenever the flow runs `review-code` right after it.
+- The task lifecycle belongs to `implement` (take the task, check blockers) and `CLOSE.md` (close it); flows do not repeat it.
+- Git (commit, push, a pull or merge request, a tag) follows the `### Git workflow` block. Without it, a flow asks you once in the main session, before it dispatches the work (`implement`; in `flow-code-release` step 2, unless the calling flow already asked), whether to commit, push, open a PR or MR and tag, and when tagging, in what format, and passes the answer to every subagent; a skill run on its own asks the same once before the first git action of the run.
+- `flow-code-new-service`, `flow-code-feature` and `flow-code-port` end with `simplify-code` and hand off to `flow-code-release`, which owns the full review, the launch check, the pull request, the tag and the closing of the task. `simplify-code` skips its own review whenever the flow runs `review-code` right after it.
 - In the diagrams below a hexagon with a yellow fill is a human gate; with Atlas, blue boxes are Atlas-only steps. Where a flow has an Atlas variant, it is described under the table.
 
 ### Code flows
 
 ### `flow-code-new-service` (code flow, changes code)
 
-**When:** A new service or system from scratch in a new workspace. A service joining a configured workspace is flow-code-add-service; a feature in existing code is flow-code-feature.
+**When:** The skeleton of a new service or system in a new workspace; the whole service is split by flow-desk-decompose first. A service joining a configured workspace is flow-code-add-service; a feature in existing code is flow-code-feature.
 
 ```mermaid
 flowchart TD
-  n0["sdlcsb-setup"]
-  n1["idea-refine (raw idea only)"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["sdlcsb-setup"]
   n0 --> n1
-  n2["grill-with-docs"]
+  n2["idea-refine (raw idea only)"]
   n1 --> n2
-  n3["handoff + prototype (optional)"]
+  n3["grill-with-docs"]
   n2 --> n3
-  n4["to-spec"]
+  n4["handoff + prototype (optional)"]
   n3 --> n4
-  n5{{"Gate 1: spec approval, in a later turn than the draft"}}
+  n5["to-spec"]
   n4 --> n5
-  n6["to-tickets"]
+  n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7{{"Gate 2: ticket list and blocking edges"}}
+  n7["implement"]
   n6 --> n7
-  n8["implement / implement-spec"]
+  n8["simplify-code"]
   n7 --> n8
-  n9["simplify-code"]
+  n9["flow-code-release: review-code full, launch-check, pr, tag, retro, closing the task"]
   n8 --> n9
-  n10["flow-code-release: review-code full, launch-check, pr, tag, retro"]
+  n10{{"Gates of flow-code-release: go or no-go, the pull request body"}}
   n9 --> n10
-  n11{{"Gates of flow-code-release: go or no-go, the pull request body"}}
-  n10 --> n11
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n5,n7,n11 gate
+  class n0,n6,n10 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `sdlcsb-setup` | Configure the workspace root; write the repository map and build commands into the agent file (Claude Code: /init). | main session |
-| 2 | `idea-refine` | Only for a raw idea: why, for whom, the smallest MVP. | main session |
-| 3 | `grill-with-docs` | Protocols, data, configuration, deployment, concurrency, edge cases. Terms go to the glossary and decisions to ADRs through domain-modeling. | main session |
-| 4 | `handoff`, `prototype` | A question that needs running code: prototype in a new session, hand off back, then continue the interview. | new session |
-| 5 | `to-spec` | Write the spec. | main session |
-| | **Stop** | Gate 1: spec approval, in a later turn than the draft | you |
-| 6 | `to-tickets` | Cut tickets with blocking edges. | main session |
-| | **Stop** | Gate 2: ticket list and blocking edges | you |
-| 7 | `implement`, `implement-spec` | One fresh subagent per ticket (light review runs inside), or the whole spec through implement-spec without its full review, which flow-code-release runs. | fresh subagents |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `sdlcsb-setup` | Configure the workspace root; write the repository map and build commands into the agent file (Claude Code: /init). | main session |
+| 3 | `idea-refine` | Only for a raw idea: why, for whom, the smallest MVP. | main session |
+| 4 | `grill-with-docs` | Protocols, data, configuration, deployment, concurrency, edge cases. Terms go to the glossary and decisions to ADRs through domain-modeling. | main session |
+| 5 | `handoff`, `prototype` | A question that needs running code: prototype in a new session, hand off back, then continue the interview. | new session |
+| 6 | `to-spec` | Write the spec. | main session |
+| | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
+| 7 | `implement` | One fresh subagent for the task, step by step along the Steps of the spec (light review inside). | fresh subagent |
 | 8 | `simplify-code` | Simplification. | fresh subagent |
-| 9 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro. | subagents, gates in the main session |
+| 9 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. | subagents, gates in the main session |
 | | **Stop** | Gates of flow-code-release: go or no-go, the pull request body | you |
 
-**With Atlas diagrams:** There is no fact diagram yet, so architecture-plan Design draws the new service in plan/ after the interview and when to-spec settles the decisions. to-tickets puts Plan ids on every ticket and runs Tie to tickets; implement follows the ticket plan elements. Once code exists, service-diagram draws the fact and architecture-plan Close and Reconcile match plan and fact by id.
+**With Atlas diagrams:** There is no fact diagram yet, so architecture-plan Design draws the new service in plan/ after the interview and when to-spec settles the decisions. After the approval to-spec runs Tie to tickets with the key of the task; implement follows the plan elements the spec lists. Once code exists, service-diagram draws the fact and architecture-plan Close and Reconcile match plan and fact by id.
 
-**Done when:** Spec approved, tickets closed, full review without open Critical or Required findings, go decision recorded, retro written.
+**Done when:** Spec approved, full review without open Critical or Required findings, go decision recorded, retro written, the task closed or waiting for the merge.
 
 
 ### `flow-code-add-service` (code flow, changes code)
@@ -303,42 +314,49 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Clone the repository"]
-  n1["Agent file entry"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Clone the repository"]
   n0 --> n1
-  n2{{"Gate 1: the diff is approved before it is written"}}
+  n2["Agent file entry"]
   n1 --> n2
-  n3["research"]
+  n3{{"Gate 1: the diff is approved before it is written"}}
   n2 --> n3
-  n4["grill-with-docs / constraint-driven-development (optional)"]
+  n4["research"]
   n3 --> n4
-  n5["Atlas: service-diagram"]
+  n5["grill-with-docs / constraint-driven-development (optional)"]
   n4 --> n5
-  n6["Atlas: architecture-plan Create"]
+  n6["Atlas: service-diagram"]
   n5 --> n6
-  n7["Atlas: service-diagram-check"]
+  n7["Atlas: architecture-plan Create"]
   n6 --> n7
-  n8{{"Gate 2"}}
+  n8["Atlas: service-diagram-check"]
   n7 --> n8
+  n9{{"Gate 2"}}
+  n8 --> n9
+  n10["Close the task after the merge"]
+  n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n2,n8 gate
-  class n5,n6,n7 atlas
+  class n0,n3,n9 gate
+  class n6,n7,n8 atlas
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Clone the repository into the workspace root. | main session |
-| 2 | - | Append the service entry (path, purpose, build and test commands, entry points) to the root agent file without overwriting any section, and show the diff. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | Take the task (in progress) and clone the repository into the workspace root. | main session |
+| 3 | - | Append the service entry (path, purpose, build and test commands, entry points) to the root agent file without overwriting any section, and show the diff. | main session |
 | | **Stop** | Gate 1: the diff is approved before it is written | you |
-| 3 | `research` | Who the service talks to (events, endpoints), which configs and deploy values it reads, who depends on it. With Atlas the note goes to docs/research. | fresh subagent |
-| 4 | `grill-with-docs`, `constraint-driven-development` | Optional, ask which: an interview over its logic, a quality bar for it. | main session |
-| 5 | `service-diagram` | Atlas only: draw the fact diagram of the service and add it to the system overview. | main session |
-| 6 | `architecture-plan` | Atlas only: Create copies the fact into plan/; the system plan gets the service too. | main session |
-| 7 | `service-diagram-check` | Atlas only: check the result. | main session |
+| 4 | `research` | Who the service talks to (events, endpoints), which configs and deploy values it reads, who depends on it. With Atlas the note goes to docs/research. | fresh subagent |
+| 5 | `grill-with-docs`, `constraint-driven-development` | Optional, ask which: an interview over its logic, a quality bar for it. | main session |
+| 6 | `service-diagram` | Atlas only: draw the fact diagram of the service and add it to the system overview. | main session |
+| 7 | `architecture-plan` | Atlas only: Create copies the fact into plan/; the system plan gets the service too. | main session |
+| 8 | `service-diagram-check` | Atlas only: check the result. | main session |
 | | **Stop** | Gate 2 (Atlas): the links drawn from the research are confirmed | you |
+| 9 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
-**Done when:** The service is in the agent file, the research note exists, and with Atlas the fact and plan diagrams pass likec4_check.
+**Done when:** The service is in the agent file, the research note exists, with Atlas the fact and plan diagrams pass likec4_check, and the task is closed or waits for the merge.
 
 
 ### `flow-code-feature` (code flow, changes code)
@@ -347,106 +365,102 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Read the request or task"]
-  n1["research (optional)"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Read the request or task"]
   n0 --> n1
-  n2["grill-with-docs"]
+  n2["research (optional)"]
   n1 --> n2
-  n3["handoff + prototype (optional)"]
+  n3["grill-with-docs"]
   n2 --> n3
-  n4["to-spec"]
+  n4["handoff + prototype (optional)"]
   n3 --> n4
-  n5{{"Gate 1: spec approval, in a later turn than the draft"}}
+  n5["to-spec"]
   n4 --> n5
-  n6["to-tickets"]
+  n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7{{"Gate 2: ticket list approval"}}
+  n7["implement"]
   n6 --> n7
-  n8["implement / implement-spec"]
+  n8["simplify-code"]
   n7 --> n8
-  n9["simplify-code"]
+  n9["flow-code-release: review-code full, launch-check, pr, tag, retro, closing the task"]
   n8 --> n9
-  n10["flow-code-release: review-code full, launch-check, pr, tag, retro"]
+  n10{{"Gates of flow-code-release: go or no-go, the pull request body"}}
   n9 --> n10
-  n11{{"Gates of flow-code-release: go or no-go, the pull request body"}}
-  n10 --> n11
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n5,n7,n11 gate
+  class n0,n6,n10 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Read the request or the tracker task and state it in one line. A task you did not create goes through flow-desk-triage first. | main session |
-| 2 | `research` | When no stack or approach is chosen yet. | fresh subagent |
-| 3 | `grill-with-docs` | Integration points, load, failure, migrations. Too big for one session: wayfinder, then straight to the spec. Metrics or tracing involved: observability-and-instrumentation. The choice becomes an ADR through domain-modeling. | main session |
-| 4 | `handoff`, `prototype` | A question that needs running code: handoff, prototype, handoff back. | new session |
-| 5 | `to-spec` | Spec with a change matrix across repositories and a builder check: a fresh subagent reads the draft as an implementer, and its questions come to you before the spec is shown. | main session |
-| | **Stop** | Gate 1: spec approval, in a later turn than the draft | you |
-| 6 | `to-tickets` | Shared changes and contracts first, per-service tickets after. | main session |
-| | **Stop** | Gate 2: ticket list approval | you |
-| 7 | `implement`, `implement-spec` | Per ticket in fresh subagents (light review inside), or the whole spec through implement-spec without its full review, which flow-code-release runs. | fresh subagents |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | State the request or the tracker task in one line. An untriaged task that neither you nor a flow created goes through flow-desk-triage first. | main session |
+| 3 | `research` | When no stack or approach is chosen yet. | fresh subagent |
+| 4 | `grill-with-docs` | Integration points, load, failure, migrations. Metrics or tracing involved: observability-and-instrumentation. The choice becomes an ADR through domain-modeling. | main session |
+| 5 | `handoff`, `prototype` | A question that needs running code: handoff, prototype, handoff back. | new session |
+| 6 | `to-spec` | Spec with a change matrix across repositories and a builder check: a fresh subagent reads the draft as an implementer, and its questions come to you before the spec is shown. Its Steps go shared changes and contracts first, then service by service. | main session |
+| | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
+| 7 | `implement` | One fresh subagent for the task, step by step along the Steps of the spec (light review inside). | fresh subagent |
 | 8 | `simplify-code` | Simplification. | fresh subagent |
-| 9 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro. | subagents, gates in the main session |
+| 9 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. | subagents, gates in the main session |
 | | **Stop** | Gates of flow-code-release: go or no-go, the pull request body | you |
 
-**With Atlas diagrams:** architecture-plan Design after the interview and when to-spec settles the decisions (the spec quotes the plan ids); a Plan line on every ticket and Tie to tickets; implement reads the ticket plan elements as the target design and stops to ask on deviation; light review checks the diff against those ids; full review and the end of the flow run Reconcile.
+**With Atlas diagrams:** architecture-plan Design after the interview and when to-spec settles the decisions (the spec quotes the plan ids); Tie to tickets with the key of the task after the approval; implement reads the plan elements the spec lists as the target design and stops to ask on deviation; light review checks the diff against those ids; full review and the end of the flow run Reconcile.
 
-**Done when:** Tickets closed, the spec acceptance criteria met, full review clean of Critical and Required findings, go decision recorded.
+**Done when:** The Steps of the spec all ticked, full review clean of Critical and Required findings, go decision recorded, the task closed or waiting for the merge.
 
 
 ### `flow-code-port` (code flow, changes code)
 
-**When:** A staged rewrite of a service in another language, same behaviour, contracts and data compatibility; the old service stays the reference until traffic moves. New behaviour is flow-code-feature; restructuring in the same language is flow-code-refactor.
+**When:** A staged rewrite of a service in another language, same behaviour, contracts and data compatibility; the old service stays the reference until traffic moves. The flow runs one task of the port; the whole port is split by flow-desk-decompose first. New behaviour is flow-code-feature; restructuring in the same language is flow-code-refactor.
 
 ```mermaid
 flowchart TD
-  n0["Open the workspace root"]
-  n1["grill-with-docs"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Open the workspace root"]
   n0 --> n1
-  n2["to-spec"]
+  n2["grill-with-docs"]
   n1 --> n2
-  n3{{"Gate 1: spec approval, in a later turn"}}
+  n3["to-spec"]
   n2 --> n3
-  n4["to-tickets"]
+  n4{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n3 --> n4
-  n5{{"Gate 2: ticket list approval"}}
+  n5["implement + tdd contract tests"]
   n4 --> n5
-  n6["implement + tdd contract tests"]
+  n6["deprecation-and-migration (traffic switch or retirement)"]
   n5 --> n6
-  n7["deprecation-and-migration"]
+  n7{{"Gate 2: you decide the traffic switch and the retirement date"}}
   n6 --> n7
-  n8{{"Gate 3: you decide the traffic switch and the retirement date"}}
+  n8["simplify-code"]
   n7 --> n8
-  n9["simplify-code"]
+  n9["flow-code-release: review-code full, launch-check, pr, tag, retro, closing the task"]
   n8 --> n9
-  n10["flow-code-release: review-code full, launch-check, pr, tag, retro"]
+  n10{{"Gates of flow-code-release: go or no-go, the pull request body"}}
   n9 --> n10
-  n11{{"Gates of flow-code-release: go or no-go, the pull request body"}}
-  n10 --> n11
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n3,n5,n8,n11 gate
+  class n0,n4,n7,n10 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Work from the workspace root where the old service, the new repository and the shared configs are visible. | main session |
-| 2 | `grill-with-docs` | Hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions go to ADRs. | main session |
-| 3 | `to-spec` | API and broker contracts, error formats, data compatibility. | main session |
-| | **Stop** | Gate 1: spec approval, in a later turn | you |
-| 4 | `to-tickets` | In this order: data and contracts, read-only endpoints, transactions and workers, configs, traffic switch, legacy retirement. | main session |
-| | **Stop** | Gate 2: ticket list approval | you |
-| 5 | `implement`, `tdd` | Per ticket in fresh subagents, with tdd contract tests that run against the old service behaviour; or implement-spec without its full review, which flow-code-release runs. | fresh subagents |
-| 6 | `deprecation-and-migration` | Retiring the old API. | main session |
-| | **Stop** | Gate 3: you decide the traffic switch and the retirement date | you |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | Work from the workspace root where the old service, the new repository and the shared configs are visible. | main session |
+| 3 | `grill-with-docs` | Hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions go to ADRs. | main session |
+| 4 | `to-spec` | API and broker contracts, error formats, data compatibility. | main session |
+| | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
+| 5 | `implement`, `tdd` | One fresh subagent for the task, step by step, with tdd contract tests that run against the old service behaviour (light review inside). | fresh subagent |
+| 6 | `deprecation-and-migration` | Only for a task that switches traffic or retires the old API. | main session |
+| | **Stop** | Gate 2: you decide the traffic switch and the retirement date | you |
 | 7 | `simplify-code` | Simplification. | fresh subagent |
-| 8 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro. | subagents, gates in the main session |
+| 8 | `flow-code-release` | Full review with its fix loop, launch-check reusing that report (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. | subagents, gates in the main session |
 | | **Stop** | Gates of flow-code-release: go or no-go, the pull request body | you |
 
-**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Plan lines and Tie to tickets, implement reading plan elements, Reconcile in full review and at the end.
+**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Tie to tickets with the key of the task, implement reading plan elements, Reconcile in full review and at the end.
 
-**Done when:** Contract tests pass against both services, traffic switched or the switch ticket handed to you, full review clean, plan reconciled.
+**Done when:** Contract tests pass against both services, traffic switched or the old API retired when that is the task, full review clean, plan reconciled, the task closed or waiting for the merge.
 
 
 ### `flow-code-fix` (code flow, changes code)
@@ -455,37 +469,41 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Read the bug or ticket"]
-  n1["diagnosing-bugs or tdd or implement"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["State the bug or the change"]
   n0 --> n1
-  n2["State cause and change"]
+  n2["Diagnosis, code unchanged"]
   n1 --> n2
-  n3{{"Gate 1: only when the fix goes beyond the reported symptom"}}
+  n3["to-spec, short spec"]
   n2 --> n3
-  n4["Fix with a regression test"]
+  n4{{"Gate 1: approval of the short spec, always, in a later turn than the draft"}}
   n3 --> n4
-  n5["review-code light"]
+  n5["implement: fix with a regression test, review-code light"]
   n4 --> n5
   n6["retro"]
   n5 --> n6
+  n7["Close the task after the merge"]
+  n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n3 gate
+  class n0,n4 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Read the bug or the ticket and state it in one line. | main session |
-| 2 | `diagnosing-bugs / tdd / implement` | Pick the branch. Cause unknown (flaky, race, regression): diagnosing-bugs. Symptom known (stack trace, wrong output): tdd with a reproducing test first, red for the right reason, then the fix. Small clear change: implement. In the diagnosing-bugs and tdd branches the flow takes the ticket now and closes it after step 5, as the tracker document says. | main session |
-| 3 | - | State the cause and the intended change. | main session |
-| | **Stop** | Gate 1: only when the fix goes beyond the reported symptom (behaviour change, other modules) | you |
-| 4 | - | Fix with a regression test; the full test run once at the end; commit. | main session |
-| 5 | `review-code` | Light review in a fresh subagent (implement already runs it); its fix loop handles the Critical and Required findings. | fresh subagent |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | State the bug or the change in one line. | main session |
+| 3 | `diagnosing-bugs` | Find the cause without changing code. Cause unknown (flaky, race, regression): diagnosing-bugs up to the proven cause, its probes removed. Symptom known (stack trace, wrong output): trace it to the cause. Small clear change: state what changes. | main session |
+| 4 | `to-spec` | Short spec in the body of the task: the cause, what changes in the behaviour, which files, what does not change. | main session |
+| | **Stop** | Gate 1: approval of the short spec, always, in a later turn than the draft | you |
+| 5 | `implement` | For a bug a reproducing test first, red for the right reason, then the fix; the full test run once at the end; commit; light review with its fix loop inside. | fresh subagent |
 | 6 | `retro` | What would have prevented the bug. | main session |
+| 7 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
-**With Atlas diagrams:** A fix that adds or changes an element, link or flow is not a fix: stop and go to flow-code-feature. Light review checks the ticket scope; service-diagram-update runs only if the fact drawing is now wrong.
+**With Atlas diagrams:** A fix that adds or changes an element, link or flow is not a fix: stop and agree anew on flow-code-feature. Light review checks the task scope; service-diagram-update runs only if the fact drawing is now wrong.
 
-**Done when:** A reproducing test that failed before and passes now, the full suite green, light review without open Critical or Required findings, the tracker task closed.
+**Done when:** For a bug, a reproducing test that failed before and passes now; the full suite green, light review without open Critical or Required findings, the task closed or waiting for the merge.
 
 
 ### `flow-code-legacy` (code flow, changes code)
@@ -494,34 +512,41 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["sdlcsb-setup"]
-  n1["constraint-driven-development"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["sdlcsb-setup"]
   n0 --> n1
-  n2{{"Gate 1: you approve the quality bar"}}
+  n2["constraint-driven-development"]
   n1 --> n2
-  n3["grill-with-docs"]
+  n3{{"Gate 1: you approve the quality bar"}}
   n2 --> n3
-  n4["Confirm seams, tdd characterisation"]
+  n4["grill-with-docs"]
   n3 --> n4
-  n5{{"Gate 2: you choose what follows"}}
+  n5["Confirm seams, tdd characterisation"]
   n4 --> n5
+  n6{{"Gate 2: you choose what follows"}}
+  n5 --> n6
+  n7["Close the task after the merge"]
+  n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n2,n5 gate
+  class n0,n3,n6 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `sdlcsb-setup` | Setup plus the repository map in the agent file (Claude Code: /init). | main session |
-| 2 | `constraint-driven-development` | Which checks (types, lint, secrets, tests, coverage) block work and at what thresholds; measure today's values and hold them. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `sdlcsb-setup` | Setup plus the repository map in the agent file (Claude Code: /init). | main session |
+| 3 | `constraint-driven-development` | Which checks (types, lint, secrets, tests, coverage) block work and at what thresholds; measure today's values and hold them. | main session |
 | | **Stop** | Gate 1: you approve the quality bar | you |
-| 3 | `grill-with-docs` | Critical invariants (data formats, API backward compatibility), recorded as ADRs through domain-modeling. | main session |
-| 4 | `tdd` | Characterisation tests that pin the current behaviour of the area to be changed, before any edit: the seams are confirmed with you first, then fresh subagents per area get the confirmed seams. | main session, then fresh subagents |
-| | **Stop** | Gate 2: you choose what follows (a feature continues in flow-code-feature, a bug in flow-code-fix) | you |
+| 4 | `grill-with-docs` | Critical invariants (data formats, API backward compatibility), recorded as ADRs through domain-modeling. | main session |
+| 5 | `tdd` | Take the task (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: the seams are confirmed with you first, then fresh subagents per area get the confirmed seams. | main session, then fresh subagents |
+| | **Stop** | Gate 2: you choose what follows (a feature in flow-code-feature, a bug in flow-code-fix), as another task with its own start agreement | you |
+| 6 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
 **With Atlas diagrams:** Without fact diagrams, service-diagram draws them from the code (and creates the plan as their copy) so the next flow starts with a fact.
 
-**Done when:** The quality bar is written down, the invariants are ADRs, the area to change is covered by green characterisation tests, and the next flow is named.
+**Done when:** The quality bar is written down, the invariants are ADRs, the area to change is covered by green characterisation tests, the next flow is named, and the task is closed or waits for the merge.
 
 
 ### `flow-code-refactor` (code flow, changes code)
@@ -530,43 +555,44 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Confirm seams, tdd characterisation"]
-  n1["improve-codebase-architecture + codebase-design"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Confirm seams, tdd characterisation"]
   n0 --> n1
-  n2["grill-with-docs"]
+  n2["improve-codebase-architecture + codebase-design"]
   n1 --> n2
-  n3["to-spec"]
+  n3["grill-with-docs"]
   n2 --> n3
-  n4{{"Gate 1: spec approval, in a later turn"}}
+  n4["to-spec"]
   n3 --> n4
-  n5["to-tickets"]
+  n5{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n4 --> n5
-  n6{{"Gate 2: ticket list approval"}}
+  n6["implement"]
   n5 --> n6
-  n7["implement / implement-spec"]
+  n7["simplify-code + review-code full"]
   n6 --> n7
-  n8["simplify-code + review-code full"]
+  n8["Close the task after the merge"]
   n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n4,n6 gate
+  class n0,n5 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `tdd` | Characterisation tests on the module current inputs and outputs: the seams are confirmed with you first, then a fresh subagent gets the confirmed seams. | main session, then fresh subagent |
-| 2 | `improve-codebase-architecture`, `codebase-design` | Target boundaries and interface. | main session |
-| 3 | `grill-with-docs` | Only internals or the public interface too, how callers migrate. Decisions go to ADRs. | main session |
-| 4 | `to-spec` | Write the spec. | main session |
-| | **Stop** | Gate 1: spec approval, in a later turn | you |
-| 5 | `to-tickets` | Along expand and contract: the new structure beside the old, switch the calls in batches, remove the old. | main session |
-| | **Stop** | Gate 2: ticket list approval | you |
-| 6 | `implement`, `implement-spec` | Per ticket in fresh subagents with the tests green on every commit; or implement-spec without its full review, which step 7 runs. | fresh subagents |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `tdd` | Characterisation tests on the module current inputs and outputs: the seams are confirmed with you first, then a fresh subagent gets the confirmed seams. | main session, then fresh subagent |
+| 3 | `improve-codebase-architecture`, `codebase-design` | Target boundaries and interface. | main session |
+| 4 | `grill-with-docs` | Only internals or the public interface too, how callers migrate. Decisions go to ADRs. | main session |
+| 5 | `to-spec` | Write the spec; its Steps go along expand and contract: the new structure beside the old, switch the calls in batches, remove the old. | main session |
+| | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
+| 6 | `implement` | One fresh subagent for the task, step by step, with the tests green on every commit (light review inside). | fresh subagent |
 | 7 | `simplify-code`, `review-code` | Simplification, then full review. | fresh subagents |
+| 8 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
-**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Plan lines and Tie to tickets, implement reading plan elements, Reconcile in full review and at the end.
+**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Tie to tickets with the key of the task, implement reading plan elements, Reconcile in full review and at the end.
 
-**Done when:** Outside behaviour unchanged (the step 1 tests never edited to pass), old structure removed, full review clean, plan reconciled.
+**Done when:** Outside behaviour unchanged (the step 2 tests never edited to pass), old structure removed, full review clean, plan reconciled, the task closed or waiting for the merge.
 
 
 ### `flow-code-optimize` (code flow, changes code)
@@ -575,37 +601,44 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["diagnosing-bugs + performance-optimization or grill-with-docs"]
-  n1["Baseline and target metric"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["diagnosing-bugs + performance-optimization or grill-with-docs"]
   n0 --> n1
-  n2{{"Gate 1: you approve the target"}}
+  n2["Baseline and target metric"]
   n1 --> n2
-  n3["to-spec + to-tickets (many changes)"]
+  n3{{"Gate 1: you approve the target"}}
   n2 --> n3
-  n4{{"Gate 2: spec and ticket list approval"}}
+  n4["to-spec (short spec for a local change)"]
   n3 --> n4
-  n5["implement"]
+  n5{{"Gate 2: spec approval, in a later turn than the draft"}}
   n4 --> n5
-  n6["simplify-code + review-code"]
+  n6["implement"]
   n5 --> n6
+  n7["simplify-code + review-code"]
+  n6 --> n7
+  n8["Close the task after the merge"]
+  n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n2,n4 gate
+  class n0,n3,n5 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `diagnosing-bugs`, `performance-optimization`, `grill-with-docs` | Pick the goal. Performance: diagnosing-bugs for a baseline measurement and bisection to the cause, performance-optimization for the fix; web pages measure through browser-testing-with-devtools. Simplification of behaviour or API: grill-with-docs over which branches and settings to remove. | main session |
-| 2 | - | Record the baseline and the target metric. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `diagnosing-bugs`, `performance-optimization`, `grill-with-docs` | Pick the goal; nothing is changed yet. Performance: diagnosing-bugs for a baseline measurement and bisection to the cause, performance-optimization for the fix; web pages measure through browser-testing-with-devtools. Simplification of behaviour or API: grill-with-docs over which branches and settings to remove. | main session |
+| 3 | - | Record the baseline and the target metric. | main session |
 | | **Stop** | Gate 1: you approve the target | you |
-| 3 | `to-spec`, `to-tickets` | Many changes: a spec and tickets with target metrics. A local change goes straight to implement. | main session |
-| | **Stop** | Gate 2: spec and ticket list approval (only for many changes) | you |
-| 4 | `implement` | Per ticket in fresh subagents; each ticket reports before and after numbers. | fresh subagents |
-| 5 | `simplify-code`, `review-code` | Simplification, then full review (light for a local change). | fresh subagents |
+| 4 | `to-spec` | Many changes: a spec with target metrics. A local change: a short spec. | main session |
+| | **Stop** | Gate 2: spec approval, in a later turn than the draft | you |
+| 5 | `implement` | One fresh subagent for the task; it reports before and after numbers. | fresh subagent |
+| 6 | `simplify-code`, `review-code` | Simplification, then full review (light for a local change). | fresh subagents |
+| 7 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
-**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Plan lines and Tie to tickets, implement reading plan elements, Reconcile in full review and at the end.
+**With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Tie to tickets with the key of the task, implement reading plan elements, Reconcile in full review and at the end.
 
-**Done when:** The target metric is met with before and after numbers, tests green, review clean of Critical and Required findings.
+**Done when:** The target metric is met with before and after numbers, tests green, review clean of Critical and Required findings, the task closed or waiting for the merge.
 
 
 ### `flow-code-release` (code flow, changes code)
@@ -614,40 +647,84 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["review-code full"]
-  n1["launch-check"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["review-code full"]
   n0 --> n1
-  n2{{"Gate 1: you answer go or no-go"}}
+  n2["launch-check"]
   n1 --> n2
-  n3["pr"]
+  n3{{"Gate 1: you answer go or no-go"}}
   n2 --> n3
-  n4{{"Gate 2: you review the body; merging is yours"}}
+  n4["pr"]
   n3 --> n4
-  n5["Tag in the format of the Git workflow block or your answer"]
+  n5{{"Gate 2: you review the body; merging is yours"}}
   n4 --> n5
-  n6["retro"]
+  n6["Tag in the format of the Git workflow block or your answer"]
   n5 --> n6
+  n7["retro"]
+  n6 --> n7
+  n8["Close the task after the merge"]
+  n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n2,n4 gate
+  class n0,n3,n5 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `review-code` | Full review since the branch point in fresh parallel subagents; its fix loop handles the Critical and Required findings. | fresh subagents |
-| 2 | `launch-check` | Given the step 1 report, it reuses the code, security and language findings and runs only test-engineer, its checklist and the go or no-go decision with a rollback plan. | subagents, merged in the main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. Not repeated when another flow calls this one. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `review-code` | Full review since the branch point in fresh parallel subagents; its fix loop handles the Critical and Required findings. | fresh subagents |
+| 3 | `launch-check` | Given the step 2 report, it reuses the code, security and language findings and runs only test-engineer, its checklist and the go or no-go decision with a rollback plan. | subagents, merged in the main session |
 | | **Stop** | Gate 1: you answer go or no-go | you |
-| 3 | `pr` | The pull request body with the smallest visual, before and after evidence, reversibility. Push it and open it only as far as the Git workflow block or your git answer allows. | a subagent writes the body; push and open in the main session |
+| 4 | `pr` | The pull request body with the smallest visual, before and after evidence, reversibility. Push it and open it only as far as the Git workflow block or your git answer allows. | a subagent writes the body; push and open in the main session |
 | | **Stop** | Gate 2: you review the body; merging is yours | you |
-| 4 | - | Tag the release in the format of the Tags line of the Git workflow block or of your git answer, only when the block or you say to tag. | main session |
-| 5 | `retro` | What to change in the agent environment for the next task. | main session |
+| 5 | - | Tag the release in the format of the Tags line of the Git workflow block or of your git answer, only when the block or you say to tag. | main session |
+| 6 | `retro` | What to change in the agent environment for the next task. | main session |
+| 7 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
-**With Atlas diagrams:** architecture-plan Reconcile runs in the full review and again in launch-check: every plan tag must be gone or explained, every #drift resolved or reported in the pull request.
+**With Atlas diagrams:** architecture-plan Reconcile runs in the full review and again in launch-check: every plan tag must be gone or explained (the tags of the released task come off when it is closed), every #drift resolved or reported in the pull request.
 
-**Done when:** Full review clean, a go decision and rollback plan recorded, the pull request body written, retro written.
+**Done when:** Full review clean, a go decision and rollback plan recorded, the pull request body written, retro written, the task closed or waiting for the merge.
 
 
 ### Desk flows
+
+### `flow-desk-decompose` (desk flow, does not change code)
+
+**When:** Large work with several separately checked results, a new service from scratch, a port of a service, or more tasks for an existing epic. One result is one task and goes to its own flow.
+
+```mermaid
+flowchart TD
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["grilling, breadth first"]
+  n0 --> n1
+  n2["Show the task list"]
+  n1 --> n2
+  n3{{"Gate 1: you approve the list, in a later turn"}}
+  n2 --> n3
+  n4["Create the epic and its tasks"]
+  n3 --> n4
+  n5["Report the list with keys"]
+  n4 --> n5
+  classDef gate fill:#fde68a,stroke:#b45309,color:#000
+  classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
+  class n0,n3 gate
+```
+
+| # | Skill | What happens | Runs in |
+|---|---|---|---|
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `grilling` | Interview in breadth: which results are needed, where the boundaries between them are, what depends on what. Details of the tasks are not discussed. One result only: no epic, back to the start agreement. | main session |
+| 3 | - | Show the title of the epic and, for each task, its title, its result, why it is separate and what blocks it. | main session |
+| | **Stop** | Gate 1: you approve the list, in a later turn than the one that showed it | you |
+| 4 | - | Create the epic with an empty body (a split task is already the epic) and the tasks linked to it, with their blockers and the role needs-info. The body of a task holds only the result and the boundaries from the interview; the tasks of a split task then get its content. | main session |
+| 5 | - | Report the list with keys and the first unblocked task. Each task later runs its own flow from the start agreement. | main session |
+
+**Cases:** An existing task that is split becomes the epic and keeps its key, and no second epic is created. The interview starts from its body, and the list says that its content moves into the new tasks. After you approved the list and the new tasks exist, each part of the old body moves into the body of the task it belongs to; a part that concerns several tasks is copied into each of them, and the agent asks you where a part that fits no task goes. Only when every part has its place, the body and role of the old task are emptied and its type becomes epic. Nothing is written into the epic. New tasks of a closed epic return it to in progress. A port goes contracts and data, reads, writes and workers, configs, traffic switch, retirement of the old service, by flow-code-port. A new service starts with the skeleton by flow-code-new-service, the other tasks run by flow-code-feature.
+
+**Done when:** The epic and its tasks are on the board with their blocking edges, every task has the role needs-info, and the first unblocked task is named.
+
 
 ### `flow-desk-onboard` (desk flow, does not change code)
 
@@ -655,31 +732,35 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["sdlcsb-setup"]
-  n1["research"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["sdlcsb-setup"]
   n0 --> n1
-  n2["grill-with-docs"]
+  n2["research"]
   n1 --> n2
-  n3["constraint-driven-development"]
+  n3["grill-with-docs"]
   n2 --> n3
-  n4{{"Gate 1: you approve the bar"}}
+  n4["constraint-driven-development"]
   n3 --> n4
-  n5["Atlas: service-diagram + service-diagram-check"]
+  n5{{"Gate 1: you approve the bar"}}
   n4 --> n5
+  n6["Atlas: service-diagram + service-diagram-check"]
+  n5 --> n6
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n4 gate
-  class n5 atlas
+  class n0,n5 gate
+  class n6 atlas
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `sdlcsb-setup` | Setup in the root. Then the agent file gets the repository map: purpose, build and test commands, entry points (HTTP or gRPC, consumers, jobs) and links to configs and deploy files (Claude Code: /init). | main session |
-| 2 | `research` | Multi-service: the links between repositories (who publishes which events, who calls which endpoints, how config and deploy values reach services), fresh subagents per service and one synthesis. Single service: only its critical paths, configs and deploy files. | fresh subagents |
-| 3 | `grill-with-docs` | Cross-cutting scenarios: critical paths, tech debt, fragile dependencies. Terms to the glossary, decisions to ADRs. | main session |
-| 4 | `constraint-driven-development` | The shared quality bar. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `sdlcsb-setup` | Setup in the root. Then the agent file gets the repository map: purpose, build and test commands, entry points (HTTP or gRPC, consumers, jobs) and links to configs and deploy files (Claude Code: /init). | main session |
+| 3 | `research` | Multi-service: the links between repositories (who publishes which events, who calls which endpoints, how config and deploy values reach services), fresh subagents per service and one synthesis. Single service: only its critical paths, configs and deploy files. | fresh subagents |
+| 4 | `grill-with-docs` | Cross-cutting scenarios: critical paths, tech debt, fragile dependencies. Terms to the glossary, decisions to ADRs. | main session |
+| 5 | `constraint-driven-development` | The shared quality bar. | main session |
 | | **Stop** | Gate 1: you approve the bar | you |
-| 5 | `service-diagram`, `service-diagram-check` | Atlas only: the fact per service and a system overview for a multi-service workspace (the plan is created as their copy), then a check. | main session |
+| 6 | `service-diagram`, `service-diagram-check` | Atlas only: the fact per service and a system overview for a multi-service workspace (the plan is created as their copy), then a check. | main session |
 
 **Done when:** The agent file holds the map, the research note exists, glossary and ADRs record what was settled, the quality bar is approved, and with Atlas the fact diagrams pass likec4_check.
 
@@ -690,33 +771,34 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Repository map"]
-  n1["parallel audits"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Repository map"]
   n0 --> n1
-  n2["constraint-driven-development"]
+  n2["parallel audits"]
   n1 --> n2
-  n3["One report"]
+  n3["constraint-driven-development"]
   n2 --> n3
-  n4{{"Gate 1: you choose which findings to fix; nothing is changed before the answer"}}
+  n4["One report"]
   n3 --> n4
-  n5["grill-with-docs, to-spec, to-tickets"]
+  n5{{"Gate 1: you choose which findings to fix; nothing is changed before the answer"}}
   n4 --> n5
-  n6{{"Gate 2: spec and ticket list approval"}}
+  n6["Chosen debt: agree on its flow anew"]
   n5 --> n6
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n4,n6 gate
+  class n0,n5 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Repository map in the agent file if missing (Claude Code: /init). | main session |
-| 2 | `improve-codebase-architecture`, `security-and-hardening`, `performance-optimization` | In parallel, each in a fresh subagent reporting findings only. Web UI adds accessibility-engineering (WCAG 2.2 AA), frontend-ui-engineering and measured web performance through browser-testing-with-devtools. | fresh subagents |
-| 3 | `constraint-driven-development` | Measure coverage, dependency vulnerabilities and other metrics and hold them as the bar. | main session |
-| 4 | - | One report, findings by severity. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | Repository map in the agent file if missing (Claude Code: /init). | main session |
+| 3 | `improve-codebase-architecture`, `security-and-hardening`, `performance-optimization` | In parallel, each in a fresh subagent reporting findings only. Web UI adds accessibility-engineering (WCAG 2.2 AA), frontend-ui-engineering and measured web performance through browser-testing-with-devtools. | fresh subagents |
+| 4 | `constraint-driven-development` | Measure coverage, dependency vulnerabilities and other metrics and hold them as the bar. | main session |
+| 5 | - | One report, findings by severity. | main session |
 | | **Stop** | Gate 1: you choose which findings to fix; nothing is changed before the answer | you |
-| 5 | `grill-with-docs`, `to-spec`, `to-tickets` | Chosen debt: interview, spec, tickets, then flow-code-feature from its step 7 (implement). Small findings go to flow-code-fix. | main session |
-| | **Stop** | Gate 2: spec and ticket list approval | you |
+| 6 | - | Chosen debt: a new start agreement on the flow for it. One result goes to its code flow, several to flow-desk-decompose. | main session |
 
 **With Atlas diagrams:** service-diagram-check on the fact diagrams, and architecture-plan Reconcile in report-only mode; findings join the report.
 
@@ -729,30 +811,34 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["Fix the target"]
-  n1["review-code full, report-only"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["Fix the target"]
   n0 --> n1
-  n2["improve-codebase-architecture (optional)"]
+  n2["review-code full, report-only"]
   n1 --> n2
-  n3["Present findings"]
+  n3["improve-codebase-architecture (optional)"]
   n2 --> n3
-  n4{{"Gate 1: you decide which to fix; nothing is changed before the answer"}}
+  n4["Present findings"]
   n3 --> n4
-  n5["implement + simplify-code + review-code light"]
+  n5{{"Gate 1: you decide which to fix; nothing is changed before the answer"}}
   n4 --> n5
+  n6["implement + simplify-code + review-code light"]
+  n5 --> n6
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n4 gate
+  class n0,n5 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | - | Fix the target: branch point, PR number or commit range. For a PR use the tracker document to read it. | main session |
-| 2 | `review-code` | Full and report-only (no fix loop, nothing changed), in fresh parallel subagents: standards, spec, security, architecture and each language in the diff. Findings carry Critical, Required, Optional or Nit and are checked against callers and tests. | fresh subagents |
-| 3 | `improve-codebase-architecture` | Optional: questions about module boundaries or the direction of dependencies. | main session |
-| 4 | - | Present the findings. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | - | Fix the target: branch point, PR number or commit range. For a PR use the tracker document to read it. | main session |
+| 3 | `review-code` | Full and report-only (no fix loop, nothing changed), in fresh parallel subagents: standards, spec, security, architecture and each language in the diff. Findings carry Critical, Required, Optional or Nit and are checked against callers and tests. | fresh subagents |
+| 4 | `improve-codebase-architecture` | Optional: questions about module boundaries or the direction of dependencies. | main session |
+| 5 | - | Present the findings. | main session |
 | | **Stop** | Gate 1: you decide which to fix; nothing is changed before the answer | you |
-| 5 | `implement`, `simplify-code`, `review-code` | Agreed fixes through implement (light review inside), then simplify-code, then review-code light over the fixes. | fresh subagents |
+| 6 | `implement`, `simplify-code`, `review-code` | Agreed fixes through implement in one fresh subagent, with the approved list of findings as its spec (light review inside), then simplify-code, then review-code light over the fixes. | fresh subagents |
 
 **With Atlas diagrams:** The architecture reviewer reconciles plan and fact (architecture-plan Reconcile, report only) and the report lists drift by element id.
 
@@ -761,28 +847,32 @@ flowchart TD
 
 ### `flow-desk-triage` (desk flow, does not change code)
 
-**When:** A queue of incoming bugs, requests and external PRs you did not create. Tickets made by to-tickets are already ready and are not triaged.
+**When:** A queue of incoming bugs, requests and external PRs you did not create. Tasks made by a flow are not triaged.
 
 ```mermaid
 flowchart TD
-  n0["triage"]
-  n1["triage per item"]
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["triage"]
   n0 --> n1
-  n2{{"Gate 1: per item you confirm the outcome before it is applied"}}
+  n2["triage per item"]
   n1 --> n2
-  n3["Hand off to a code flow"]
+  n3{{"Gate 1: per item you confirm the outcome before it is applied"}}
   n2 --> n3
+  n4["Name the flow of each ready item"]
+  n3 --> n4
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n2 gate
+  class n0,n3 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `triage` | Ask it to show what needs your attention: untriaged items, needs-triage, and needs-info with reporter activity. Roles and statuses come from the triage-labels document, not from memory. | main session |
-| 2 | `triage` | Per item: a category (bug or enhancement), verify the claim (reproduce the bug, read the PR diff), interview you if needed. | main session |
-| | **Stop** | Gate 1: per item you confirm the outcome before it is applied (ready-for-agent with an agent brief, ready-for-human with the reason, needs-info with questions to the reporter, wontfix; a rejected enhancement goes to out-of-scope) | you |
-| 3 | - | Hand off the agent-ready items: bugs to flow-code-fix, enhancements to flow-code-feature. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `triage` | Ask it to show what needs your attention: untriaged items, needs-triage, and needs-info with reporter activity. Roles and statuses come from the triage-labels document, not from memory. | main session |
+| 3 | `triage` | Per item: a category (bug or enhancement), verify the claim (reproduce the bug, read the PR diff), interview you if needed. | main session |
+| | **Stop** | Gate 1: per item you confirm the outcome before it is applied (ready-for-agent only together with an agent brief, which counts as the spec, ready-for-human with the reason, needs-info with questions to the reporter, wontfix; a rejected enhancement goes to out-of-scope) | you |
+| 4 | - | Name the flow of each agent-ready item: flow-code-fix for a bug, flow-code-feature for an enhancement. Each item runs it later from its own start agreement. | main session |
 
 **Done when:** Every item in the queue has a role and a recorded reason, and the agent-ready ones are named with the flow they go to.
 
@@ -793,34 +883,41 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  n0["grill-with-docs"]
-  n1{{"Gate 1: you confirm the audience, the outline and where the document lives"}}
+  n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
+  n1["grill-with-docs"]
   n0 --> n1
-  n2["Write the document"]
+  n2{{"Gate 1: you confirm the audience, the outline and where the document lives"}}
   n1 --> n2
-  n3["Verify against the code"]
+  n3["Write the document"]
   n2 --> n3
-  n4["domain-modeling"]
+  n4["Verify against the code"]
   n3 --> n4
-  n5{{"Gate 2: you read the document"}}
+  n5["domain-modeling"]
   n4 --> n5
+  n6{{"Gate 2: you read and accept the document"}}
+  n5 --> n6
+  n7["Close the task after the merge"]
+  n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n1,n5 gate
+  class n0,n2,n6 gate
 ```
 
 | # | Skill | What happens | Runs in |
 |---|---|---|---|
-| 1 | `grill-with-docs` | With the module paths: entry points, dependencies, data, parameters, why the non-obvious decisions were made, who the document is for. | main session |
+| 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
+| | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
+| 2 | `grill-with-docs` | With the module paths: entry points, dependencies, data, parameters, why the non-obvious decisions were made, who the document is for. | main session |
 | | **Stop** | Gate 1: you confirm the audience, the outline and where the document lives (the domain document lists the places; repository README and contributing files stay in the repository) | you |
-| 2 | - | Write the document from the code, configs and deploy files, not from memory. | fresh subagent |
-| 3 | - | Check every parameter, endpoint, default and command against the code and configs in a second fresh subagent; fix mismatches. | fresh subagent |
-| 4 | `domain-modeling` | New terms into the glossary, decisions into ADRs. | main session |
-| | **Stop** | Gate 2: you read the document | you |
+| 3 | - | Take the task (in progress). Write the document from the code, configs and deploy files, not from memory. | main session, then fresh subagent |
+| 4 | - | Check every parameter, endpoint, default and command against the code and configs in a second fresh subagent; fix mismatches. | fresh subagent |
+| 5 | `domain-modeling` | New terms into the glossary, decisions into ADRs. | main session |
+| | **Stop** | Gate 2: you read and accept the document | you |
+| 6 | - | Close the task by `CLOSE.md` of the `flow` skill: a note in the vault once you accepted it, a file in a repository once it is merged. | main session |
 
 **With Atlas diagrams:** When the document describes structure, link to the fact diagram and run service-diagram-update if it is stale.
 
-**Done when:** The document is in its agreed place, every parameter and endpoint in it was verified against the code, glossary and ADRs updated.
+**Done when:** The document is in its agreed place, every parameter and endpoint in it was verified against the code, glossary and ADRs updated, the task closed or waiting for the merge.
 
 
 ## 4. Scenarios without a flow
@@ -881,8 +978,8 @@ This section applies when the tracker is Atlas and the agent file has an `### Ar
 ### The Atlas tracker
 
 - The vault is a folder in the workspace root with `.atlas/`. Skills read and write it only through the Atlas MCP tools. Notes are created only from the vault templates: task notes from `DevTask`, every other note from `Note`.
-- One task is a folder `scratch/<name>/` with the task note. The spec is the body of the task note. Tickets are subtask notes, one per ticket, in `scratch/<name>/issues/`.
-- Frontmatter: `task` is the key (the number you give, otherwise `<prefix>-<N>`), `task_type` is `epic`, `story`, `task` or `subtask`, `subtask_of` and `epic` point to parents, `blocked_by` lists blocking keys (Atlas mirrors it into `blocks`).
+- One task is a folder `scratch/<name>/` with the task note. The spec is the body of its own task note. An epic is a folder of the same shape with an empty note; the folders of its tasks lie inside it.
+- Frontmatter: `task` is the key (the number you give, otherwise `<prefix>-<N>`), `task_type` is `epic` or `task`, `epic` holds the key of the epic of the task, `blocked_by` lists blocking keys (Atlas mirrors it into `blocks`).
 - `step` is the stage and `state_role` is the triage role:
 
 | state_role | step |
@@ -891,7 +988,7 @@ This section applies when the tracker is Atlas and the agent file has an `### Ar
 | `ready-for-agent`, `ready-for-human` | `todo` |
 | `wontfix` | `dropped` |
 
-- The ticket lifecycle is done by `implement` and `implement-spec`: **take** (read the body, acceptance criteria and linked ADRs, check `blocked_by`, warn about open blockers, set `step: in-progress`), **close** (`step: done`; never the parent spec), then every dependent whose blockers are all closed gets `state_role: ready-for-agent` and the next unblocked ticket is named. An agent picks tickets with `step: todo` and `state_role: ready-for-agent`.
+- The task lifecycle: `implement` **takes** the task (reads the spec and linked ADRs, checks `blocked_by`, warns about open blockers, sets `step: in-progress`; the first task taken puts its epic in progress), `CLOSE.md` **closes** it after the merge (`step: done`; the last task closes the epic) and names the next unblocked task of the epic. Closing a blocker does not change the role of the tasks it blocked. An agent takes a task only after the start agreement; you calling `implement` with a key directly is such an agreement.
 - Comments append to the note bottom under `## Comments`. Project documents (`GLOSSARY`, ADRs, `docs/agents`, `docs/research`) are notes in the same vault.
 
 ### Plan and fact diagrams
@@ -908,43 +1005,43 @@ An element, link and flow keeps the same id in plan and fact; plan and fact are 
 | Tag | Means | Set by | Removed by |
 |---|---|---|---|
 | `#planned` | designed, not in the code yet | Design | Close |
-| `#building` | its ticket is in progress | Start | Close |
+| `#building` | its task is in progress | Start | Close |
 | `#removing` | to be deleted from the code | Design | Close (deleted from the plan) |
-| `#drift` | ticket closed but the fact differs | Close, Reconcile | Reconcile |
+| `#drift` | task closed but the fact differs | Close, Reconcile | Reconcile |
 
-An item without a tag claims that the code has it exactly as drawn. Every `#planned`, `#building` and `#removing` item carries `metadata { task '<key>' }` with its ticket key.
+An item without a tag claims that the code has it exactly as drawn. Every `#planned`, `#building` and `#removing` item carries `metadata { task '<key>' }` with the key of its task.
 
 ### Where C4 is used
 
 ```mermaid
 flowchart LR
   A["Design: #planned, #removing"] --> B["to-spec quotes plan ids"]
-  B --> C["to-tickets: Plan line, then Tie"]
+  B --> C["to-spec after the approval: Tie to tickets"]
   C --> D["implement: Start, #building"]
-  D --> E["implement: Close"]
-  E --> F["Reconcile in review and launch-check"]
-  F -->|difference| G["#drift is a finding"]
+  D --> E["Reconcile in review and launch-check"]
+  E -->|difference| G["#drift is a finding"]
+  E --> F["CLOSE.md after the merge: Close"]
 ```
 
 | Stage | Skill | What happens with the diagrams |
 |---|---|---|
 | Planning | `grill-with-docs` | For each resolved decision that adds, changes or removes a service, component, neighbour, link or flow: `architecture-plan` Design, so the plan shows the design before the spec |
 | Planning | `to-spec` | Runs Design for every decision the plan does not show yet; the spec template has a Plan diagram line with the element, link and flow ids added, changed or removed |
-| Planning | `to-tickets` | Every ticket gets a line `Plan: <ids>` (every tagged plan item belongs to exactly one ticket); once tickets exist, `architecture-plan` Tie to tickets writes the ticket keys into the plan |
-| Implementation | `implement` | Start: `#planned` becomes `#building`. Reads only the plan elements, links and flows from the ticket Plan line (`likec4_read`) and treats them as the target design; if the code has to differ, it stops and asks you. At the end: Close |
-| Implementation | `implement-spec` | The orchestrator runs Start before spawning each implementer and Close for each ticket at the end; only the orchestrator writes the plan, so parallel subagents never edit the same diagram; implementers read the Plan line and report back when the code has to differ |
-| Review | `review-code` light | The architecture axis gets the ticket plan ids and reports the plan elements the diff contradicts or leaves undone |
-| Review | `review-code` full | The architecture reviewer runs Reconcile, report only, for every service the diff touches and reports each difference between plan and fact with the element id and the ticket key |
-| Release | `launch-check` | Reconcile, report only; every difference is a finding and a `#drift` left without a ticket is a blocker |
+| Planning | `to-spec` | After you approve the spec: `architecture-plan` Tie to tickets writes the key of the task into the plan items the spec lists |
+| Implementation | `implement` | Start: `#planned` becomes `#building`. Reads only the plan elements, links and flows the spec lists (`likec4_read`) and treats them as the target design; if the code has to differ, it stops and asks you |
+| Review | `review-code` light | The architecture axis gets the plan ids the spec lists and reports the plan elements the diff contradicts or leaves undone |
+| Review | `review-code` full | The architecture reviewer runs Reconcile, report only, for every service the diff touches and reports each difference between plan and fact with the element id and the task key |
+| Release | `launch-check` | Reconcile, report only; every difference is a finding and a `#drift` left without a task is a blocker |
 | Release | `flow-code-release` | Every plan tag must be gone or explained and every `#drift` resolved or reported in the pull request |
+| Closing | `CLOSE.md` | After the merge, Close for the task |
 
 **Operations of architecture-plan.**
 
 - **Create**: when a project has fact diagrams and no plan, copy the fact into `plan/`, untagged.
 - **Design**: draw a decision: a new element or link is tagged `#planned`; a changed one is changed and tagged `#planned`; a removed one stays tagged `#removing` with a line saying what replaces it. A new end-to-end path is a tagged dynamic view; a path across services also gets a Mermaid sequence note. Open questions stay out of the plan and go into the report.
-- **Tie to tickets**: write the ticket keys into the listed elements, links and flows; report every plan tag no ticket covers.
-- **Start**: `#planned` becomes `#building` for the ticket.
-- **Close**: first `service-diagram-update` on the fact of every service the ticket changed. Then for each plan item with the ticket key: if the fact has it as drawn, the tag and the `task` metadata come off; a `#removing` item that is gone from the fact is deleted from the plan; anything else becomes `#drift` with a detail line naming the difference.
+- **Tie to tickets**: write the key of the task into the listed elements, links and flows; report every plan tag no task covers.
+- **Start**: `#planned` becomes `#building` for the task.
+- **Close**: first `service-diagram-update` on the fact of every service the task changed. Then for each plan item with the key of the task: if the fact has it as drawn, the tag and the `task` metadata come off; a `#removing` item that is gone from the fact is deleted from the plan; anything else becomes `#drift` with a detail line naming the difference.
 - **Reconcile**: compare every plan file with its fact by id; code that exists only in the fact is added to the plan untagged; an untagged plan item missing or different in the fact becomes `#drift`; a `#drift` that now equals the fact loses the tag. Called from a review, or when asked only to check, it changes nothing and reports.
 
 ## 6. Review depth and token economy
@@ -953,23 +1050,21 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  I["implement: per ticket"] --> L["review-code light: 1 reviewer per language"]
-  L --> I2["next ticket"]
-  I2 --> L
-  I2 --> F["end of flow: review-code full"]
+  I["implement: the task"] --> L["review-code light: 1 reviewer per language"]
+  L --> F["end of flow: review-code full"]
   F --> LC["launch-check: before production"]
 ```
 
 | | Light (default) | Full |
 |---|---|---|
-| When | One ticket: `implement`, each implementer subagent of `implement-spec`, `flow-code-fix`, `flow-desk-review` over its fixes, `flow-code-optimize` for a local change | End of a flow: `flow-code-release` (which ends `flow-code-new-service`, `flow-code-feature` and `flow-code-port`), `flow-code-refactor`, `flow-code-optimize`, and `implement-spec` when no calling flow runs it; report-only: `flow-desk-review` before its gate |
+| When | One task: `implement` (the review of `flow-code-fix` included), `flow-desk-review` over its fixes, `flow-code-optimize` for a local change | End of a flow: `flow-code-release` (which ends `flow-code-new-service`, `flow-code-feature` and `flow-code-port`), `flow-code-refactor`, `flow-code-optimize`; report-only: `flow-desk-review` before its gate |
 | Who runs | One language reviewer per language in the diff, in parallel, each given only its own files and all four axes (standards, spec, security, architecture) | In parallel: a standards reviewer, a spec reviewer (skipped when no spec exists), `security-auditor`, an architecture reviewer (with Atlas diagrams it runs Reconcile), and one reviewer per language in the diff |
 | Plus | Your own floor-guard read of the diff: a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold | The same floor-guard read |
 | Report | One heading per language reviewer, findings tagged with their axis | Headings Standards, Spec, Security, Architecture and one per language |
 
 Rules for both modes: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Only Critical and Required enter the fix-up loop: one fresh implementer subagent fixes them, and the fix commits are reviewed the same way, for at most two fix rounds; Critical or Required findings left after the second round go to you. Report-only skips the loop: nothing is changed or committed and the findings are returned. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it.
 
-**Why it saves tokens.** The expensive reviewers run once, at the end of a flow, not after every ticket. Per ticket only the languages actually present in the diff are reviewed, each reviewer sees only its own files, and no reviewer inherits the working context of the implementer.
+**Why it saves tokens.** The expensive reviewers run once, at the end of a flow. After the implementation only the languages actually present in the diff are reviewed, each reviewer sees only its own files, and no reviewer inherits the working context of the implementer.
 
 **`launch-check`.** A separate gate before production: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a `review-code` full report of the same change in the session (`flow-code-release` passes it) and no commits after it, it takes that report's code, security and language findings and starts only `test-engineer`; after later commits it runs the full fan-out for the new commits' files only. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only when the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment.
 
@@ -986,7 +1081,7 @@ Agent files (`agents/`) ship for Claude Code and Gemini. Everywhere else a skill
 
 ### How the vault guide note refreshes itself
 
-When the `### Issue tracker` section of the agent file names Atlas, this guide lives in the note `sdlcsb-guide` in the `Instructions` folder of the vault named there. `flow` runs `GUIDE-SYNC.md` at the start of every run, and `sdlcsb-setup` runs it after writing the notes. The procedure:
+When the `### Issue tracker` section of the agent file names Atlas, this guide lives in the note `sdlcsb-guide` in the `Instructions` folder of the vault named there. Every flow runs `GUIDE-SYNC.md` after you approve the start agreement, and `sdlcsb-setup` runs it after writing the notes. The procedure:
 
 1. Find the note `sdlcsb-guide`. Its first body line is `sdlcsb <version>`.
 2. If the note exists and its version is equal to or newer than the pack version, stop.

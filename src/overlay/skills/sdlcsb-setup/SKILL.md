@@ -27,7 +27,7 @@ Read, do not assume:
 
 - **GitHub**: GitHub Issues through `gh`.
 - **GitLab**: GitLab Issues through `glab`.
-- **Atlas**: tasks and tickets are notes under `scratch/` in the project's Atlas vault; every other project document lives in the vault too.
+- **Atlas**: tasks are notes under `scratch/` in the project's Atlas vault; every other project document lives in the vault too.
 
 Any other tracker is not supported: say so and stop. Atlas with no vault found: stop and ask the user to create it in the Atlas app in the workspace root, with `DevTask` and `Note` in `Templates/`; continue when it exists. With Atlas, also ask for the key prefix for tasks without a number of their own (Latin capitals, e.g. `ATL`).
 
@@ -116,7 +116,7 @@ Documents (seed templates in this skill folder):
 - [triage-labels.md](./triage-labels.md), [triage-labels-atlas.md](./triage-labels-atlas.md)
 - [domain.md](./domain.md), [domain-atlas.md](./domain-atlas.md)
 
-Write them to `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`. On GitHub or GitLab create each configured label the tracker lacks (`gh label create` / `glab label create`).
+Write them to `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`. On GitHub or GitLab create each configured label and the label `epic` when the tracker lacks it (`gh label create` / `glab label create`).
 
 With Atlas use the `-atlas` seeds: fill `<vault>` and `<prefix>`, leave other `<...>` tokens, and write each as a note in the vault's `docs/agents` folder, created from the `Note` template with the Atlas MCP `create_note` (an existing note is updated in place). Create the `GLOSSARY` note in the vault root from `Note` if missing. Write nothing to the project's `docs/` folder. Then write or refresh the guide note: follow `GUIDE-SYNC.md` in the `flow` skill directory (a sibling of this one).
 

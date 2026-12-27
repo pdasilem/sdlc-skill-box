@@ -12,11 +12,13 @@ Use when tests are missing and an edit risks a regression. With tests in place g
 
 ## Steps
 
-1. `sdlcsb-setup`, and the repository map in the agent file (Claude Code: `/init`).
-2. `constraint-driven-development`: which checks (types, lint, secrets, tests, coverage) block work and at what thresholds; measure today's values and hold them. Gate 1: the user approves the quality bar.
-3. Critical invariants (data formats, API backward compatibility): `grill-with-docs`, recorded as ADRs through `domain-modeling`.
-4. Characterisation tests that pin the current behaviour of the area to be changed, before any edit: confirm the seams with the user in the main session, then `tdd` (section Legacy code: characterise first) in fresh subagents per area, given the confirmed seams.
-5. Gate 2: the user chooses what follows. A feature continues in `flow-code-feature`, a bug in `flow-code-fix`.
+1. Start agreement: read and follow `../flow/START.md`.
+2. `sdlcsb-setup`, unless it has already run, and the repository map in the agent file (Claude Code: `/init`).
+3. `constraint-driven-development`: which checks (types, lint, secrets, tests, coverage) block work and at what thresholds; measure today's values and hold them. Gate 1: the user approves the quality bar.
+4. Critical invariants (data formats, API backward compatibility): `grill-with-docs`, recorded as ADRs through `domain-modeling`.
+5. Take the task as the tracker document says (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: confirm the seams with the user in the main session, then `tdd` (section Legacy code: characterise first) in fresh subagents per area, given the confirmed seams.
+6. Gate 2: the user chooses what follows: a feature in `flow-code-feature`, a bug in `flow-code-fix`. It is another task with its own start agreement.
+7. Close the task: read and follow `../flow/CLOSE.md`.
 
 ## Run rules
 
@@ -30,4 +32,4 @@ Needs the Atlas tracker and an `### Architecture diagrams` section in the agent 
 
 ## Done
 
-The quality bar is written down, the invariants are ADRs, the area to change is covered by green characterisation tests, and the next flow is named.
+The quality bar is written down, the invariants are ADRs, the area to change is covered by green characterisation tests, the next flow is named, and the task is closed or waits for the merge.

@@ -12,31 +12,32 @@ Use when a module has grown or abstractions leak. Slow code is `flow-code-optimi
 
 ## Steps
 
-1. Tests on the module's current inputs and outputs: confirm the seams with the user in the main session, then `tdd` (section Legacy code: characterise first) in a fresh subagent, given the confirmed seams.
-2. `improve-codebase-architecture` and `codebase-design`: target boundaries and interface.
-3. `grill-with-docs` (main session): only internals or the public interface too, how callers migrate. Decisions to ADRs through `domain-modeling`.
-4. `to-spec`. Gate 1: spec approval, in a later turn.
-5. `to-tickets` along expand and contract: new structure beside the old, switch the calls in batches, remove the old. Gate 2: ticket list approval.
-6. `implement` per ticket in fresh subagents with the tests green on every commit; or `implement-spec` without its full review, which a later step runs.
+1. Start agreement: read and follow `../flow/START.md`.
+2. Tests on the module's current inputs and outputs: confirm the seams with the user in the main session, then `tdd` (section Legacy code: characterise first) in a fresh subagent, given the confirmed seams.
+3. `improve-codebase-architecture` and `codebase-design`: target boundaries and interface.
+4. `grill-with-docs` (main session): only internals or the public interface too, how callers migrate. Decisions to ADRs through `domain-modeling`.
+5. `to-spec`; its Steps go along expand and contract: new structure beside the old, switch the calls in batches, remove the old. Gate 1: approval of the spec with its Steps, in a later turn.
+6. `implement` in one fresh subagent with the tests green on every commit.
 7. `simplify-code`, then `review-code` full.
+8. Close the task: read and follow `../flow/CLOSE.md`.
 
 ## Run rules
 
 - How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Main session: interviews, specs, approvals. Fresh subagents: implementation (one per ticket) and reviews. Without subagents, run the same steps in order in the main session.
+- Main session: interviews, specs, approvals. Fresh subagents: implementation (one for the task) and reviews. Without subagents, run the same steps in order in the main session.
 - Stop at every gate and wait for an explicit answer; silence is not approval.
-- Git: when the agent file has no `### Git workflow` block, ask the user once in the main session, before the first `implement` or `implement-spec` is dispatched, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent.
-- The tracker lifecycle (take a ticket, check blockers, close it, release dependents) belongs to `implement` and `implement-spec`; do not repeat it here.
+- Git: when the agent file has no `### Git workflow` block, ask the user once in the main session, before `implement` is dispatched, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent.
+- The tracker lifecycle belongs to `implement` (take the task, check blockers) and `../flow/CLOSE.md` (close it); do not repeat it here.
 
 ## With Atlas diagrams
 
 Needs the Atlas tracker and an `### Architecture diagrams` section in the agent file.
 
 - After the interview and when `to-spec` settles the decisions: `architecture-plan` Design; the spec quotes the plan ids.
-- `to-tickets`: every ticket carries a `Plan:` line, then `architecture-plan` Tie to tickets.
-- `implement` reads the plan elements of its ticket as the target design and stops to ask when the code has to differ; `review-code` light checks the diff against those ids.
+- After the spec is approved: `architecture-plan` Tie to tickets with the key of the task (`to-spec` runs it).
+- `implement` reads the plan elements the spec lists as the target design and stops to ask when the code has to differ; `review-code` light checks the diff against those ids.
 - `review-code` full and the end of the flow: `architecture-plan` Reconcile.
 
 ## Done
 
-Outside behaviour unchanged (the step 1 tests never edited to pass), old structure removed, full review clean, plan reconciled.
+Outside behaviour unchanged (the step 2 tests never edited to pass), old structure removed, full review clean, plan reconciled, the task closed or waiting for the merge.

@@ -41,7 +41,7 @@ You, not a persona, merge the reports:
 1. **Code quality**: Critical and Required findings from the reviewers and any failing tests, lint or build output; resolve duplicates between reviewers.
 2. **Security**: promote every Critical or Required security-auditor finding to a launch blocker; cross-reference the code-reviewer security axis.
 3. **Performance, accessibility, infrastructure, documentation**: the code-reviewer performance axis or the performance findings of the language reviewers, then verify directly each item of the pre-launch checklist below that no reviewer covered.
-4. **Architecture diagrams**: when the project's `CLAUDE.md` or `AGENTS.md` has a `### Architecture diagrams` section, call the Skill tool with `architecture-plan` and run Reconcile, report-only, for every service the change touches. Every difference between plan and fact is a finding, and a `#drift` left without a ticket is a blocker.
+4. **Architecture diagrams**: when the project's `CLAUDE.md` or `AGENTS.md` has a `### Architecture diagrams` section, call the Skill tool with `architecture-plan` and run Reconcile, report-only, for every service the change touches. Every difference between plan and fact is a finding, and a `#drift` left without a task is a blocker.
 
 ## Pre-launch checklist
 

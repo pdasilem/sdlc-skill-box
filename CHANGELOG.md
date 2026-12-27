@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 - 2026-12-27
+
+One request is one task with one spec, and every flow starts with an agreement.
+
+- Removed: `to-tickets`, `implement-spec`, `wayfinder`. The plan of the work is the Steps section of the spec and is approved together with it; `flow-desk-decompose` splits large work into tasks.
+- Every flow starts with `flow/START.md`, called by the router or directly: the agent shows the type and size of the task, the flow, its steps and the steps it proposes to skip, and writes nothing before the approval. `GUIDE-SYNC.md` runs after it.
+- New flow `flow-desk-decompose`: an interview in breadth, a task list the user approves, then an epic and its tasks on the board. A new service from scratch and a port of a service start with it.
+- Epic and task are the only task types. An epic groups tasks and holds no spec and no plan.
+- A new task gets `needs-info`; `ready-for-agent` is given to one task at a time, after the user approved its own spec. Closing a blocker no longer changes the role of the tasks it blocked.
+- A task is closed after its change is merged, by `flow/CLOSE.md`; its epic is closed with the last task.
+- `to-spec`: the Steps section, and a short spec for `flow-code-fix` and a local change in `flow-code-optimize`. The spec is written into the body of its own task.
+- `implement`: one task in one fresh subagent, step by step, each step checked, committed and ticked; it does not start without an approved spec and the `ready-for-agent` role, and does not close the task.
+- `flow-code-fix`: the code stays unchanged until the short spec is approved; Gate 1 is there every time.
+- `flow-desk-audit`: the flow for the chosen debt is agreed anew.
+- Tracker documents: epics with their tasks in Atlas, GitHub and GitLab; stories, subtasks and the wayfinding section are gone, `subtask_of` is deprecated. Label documents: a table of roles by moment.
+
 ## 0.1.0 - 2026-12-20
 
 Initial release.

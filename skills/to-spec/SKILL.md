@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: a synthesis of what you've already discussed, not a new interview."
+description: "Turn the current conversation into a spec in the body of its task: a synthesis of what you've already discussed, with the steps of the work, not a new interview."
 disable-model-invocation: true
 ---
 
@@ -18,9 +18,22 @@ Check with the user that these seams match their expectations.
 
 3. If the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Design for every decision of the spec the plan does not show yet.
 
-4. When the change targets a feature that has already shipped, write a **delta spec** as its own task, linked to the original spec: it lists only what is added, changed or removed relative to the current behavior, and inherits everything else. Never rewrite the shipped spec; after the change ships, fold the outcome back into the original. "Implemented" is the delta task's closed state, not a status line.
+4. When the change targets a feature that has already shipped, write a **delta spec** in the body of the current task, linked to the original spec: it lists only what is added, changed or removed relative to the current behavior, and inherits everything else. Never rewrite the shipped spec; after the change ships, fold the outcome back into the original. "Implemented" is the delta task's closed state, not a status line.
 
-5. Write the spec using the template below. When the calling flow asks for a builder check, run the **builder check** below on the draft first. Show the spec to the user. **Stop there.** The spec needs the user's explicit approval, given in a later turn than the one that showed it: silence is not approval, and neither is a reply that arrives in the same turn. Publish only after that approval; then publish it to the project issue tracker and give it the ready-for-agent role as the `triage-labels` document says; no additional triage is needed.
+5. Write the spec using the template below. Its Steps section is the plan of the work and is approved together with the spec. When the calling flow asks for a builder check, run the **builder check** below on the draft first. Show the spec to the user. **Stop there.** The spec needs the user's explicit approval, given in a later turn than the one that showed it: silence is not approval, and neither is a reply that arrives in the same turn. Publish only after that approval, in this order:
+
+   1. Write the spec into the body of its own task; with no task yet, create one as the tracker document says.
+   2. Give that one task the ready-for-agent role as the `triage-labels` document says, never earlier and never to several tasks at once. No additional triage is needed.
+   3. With the `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Tie to tickets for the ids on the spec's plan diagram line, with the key of the task.
+
+## Short spec
+
+When the calling flow asks for a short spec, skip steps 3 and 4 and the template and draft only the four points below. The rest of the process stays the same, the approval and the order of publishing included.
+
+- **Cause**: why the change is needed.
+- **Behavior**: what changes, and the seam where a test shows it.
+- **Files**: which files change.
+- **Not changed**: what stays as it is.
 
 ## Builder check
 
@@ -70,6 +83,15 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 ## Change matrix
 
 Only when the calling flow asks for it: a table of the repositories against the changes each one needs.
+
+## Steps
+
+The steps of the work, in order, each a checkbox with the way it is verified:
+
+- [ ] <what the step changes>. Check: <the test, command or observation that proves it>
+
+- Preparatory refactoring goes first: make the change easy, then make the easy change.
+- A wide replacement (one mechanical change with call sites across the codebase) goes in this order: add the new form beside the old, move the call sites over in batches, remove the old form once nothing uses it.
 
 ## Testing Decisions
 

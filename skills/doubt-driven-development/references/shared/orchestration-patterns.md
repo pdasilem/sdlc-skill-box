@@ -81,11 +81,11 @@ If any answer is "no," fall back to direct invocation or a single-persona comman
 
 ### 4. Sequential pipeline with human gates
 
-Skills run in a defined order, each one taking the previous step's output. Either the user runs them one by one, or a flow runs them: the pack's `flow` router picks one of the `flow-code-*` or `flow-desk-*` flows, and the flow runs its skills in order. In a flow, the main session does the interviews and approvals, fresh subagents do the non-interactive work (implementation, reviews), and the run stops at every gate (spec approval, ticket list approval, go or no-go) until the user answers. Silence is not approval, and the orchestrator never approves, picks an option, or skips a gate for the user.
+Skills run in a defined order, each one taking the previous step's output. Either the user runs them one by one, or a flow runs them: the pack's `flow` router picks one of the `flow-code-*` or `flow-desk-*` flows, and the flow runs its skills in order. In a flow, the main session does the interviews and approvals, fresh subagents do the non-interactive work (implementation, reviews), and the run stops at every gate (spec approval, go or no-go) until the user answers. Silence is not approval, and the orchestrator never approves, picks an option, or skips a gate for the user.
 
 ```
-user runs:  /to-spec  →  /to-tickets  →  /implement  →  /tdd  →  /review-code  →  /launch-check
-flow runs:  interview → spec → [gate] → tickets → [gate] → build → review → launch check → [gate]
+user runs:  /to-spec  →  /implement  →  /tdd  →  /review-code  →  /launch-check
+flow runs:  interview → spec → [gate] → build → review → launch check → [gate]
 ```
 
 **Use when:** the workflow has dependencies (each step needs the previous step's output) and human judgment between steps adds value.
@@ -320,7 +320,7 @@ A `code-reviewer` that internally invokes `security-auditor` when it sees auth c
 
 ### C. Sequential orchestrator that decides for the user
 
-An agent that runs `/to-spec`, then `/to-tickets`, then `/implement`, etc. without gates: it approves its own spec, picks between options, or passes each step its own summary of the last.
+An agent that runs `/to-spec`, then `/implement`, etc. without gates: it approves its own spec, picks between options, or passes each step its own summary of the last.
 
 **Why it fails:**
 - Loses the human checkpoints that catch wrong-direction work

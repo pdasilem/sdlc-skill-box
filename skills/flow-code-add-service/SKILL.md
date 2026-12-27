@@ -12,10 +12,12 @@ Use for a service that already exists as a repository. Building one from scratch
 
 ## Steps
 
-1. Clone the repository into the workspace root.
-2. Add it to the root agent file (`CLAUDE.md` or `AGENTS.md`) without overwriting any section: read the file, append the service's entry (path, purpose, build and test commands, entry points), show the diff. Gate 1: the user approves the diff before it is written.
-3. `research`: who the service talks to (events, endpoints), which configs and deploy values it reads, which services depend on it. With the Atlas tracker the note goes to `docs/research`.
-4. Optional, ask which: `grill-with-docs` over its logic (terms and ADRs through `domain-modeling`), `constraint-driven-development` for its quality bar.
+1. Start agreement: read and follow `../flow/START.md`.
+2. Take the task as the tracker document says (in progress) and clone the repository into the workspace root.
+3. Add it to the root agent file (`CLAUDE.md` or `AGENTS.md`) without overwriting any section: read the file, append the service's entry (path, purpose, build and test commands, entry points), show the diff. Gate 1: the user approves the diff before it is written.
+4. `research`: who the service talks to (events, endpoints), which configs and deploy values it reads, which services depend on it. With the Atlas tracker the note goes to `docs/research`.
+5. Optional, ask which: `grill-with-docs` over its logic (terms and ADRs through `domain-modeling`), `constraint-driven-development` for its quality bar.
+6. Close the task: read and follow `../flow/CLOSE.md`. With Atlas diagrams, the section below comes first.
 
 ## Run rules
 
@@ -33,4 +35,4 @@ Needs the Atlas tracker and an `### Architecture diagrams` section in the agent 
 
 ## Done
 
-The service is in the agent file, the research note exists, and with Atlas the fact and plan diagrams pass `likec4_check`.
+The service is in the agent file, the research note exists, with Atlas the fact and plan diagrams pass `likec4_check`, and the task is closed or waits for the merge.

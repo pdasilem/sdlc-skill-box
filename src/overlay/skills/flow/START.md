@@ -1,0 +1,45 @@
+# Start agreement
+
+The first step of every flow, whether the router picked the flow or the user called it directly. A flow that an agreed flow runs as one of its steps does not repeat it, unless that step says to agree anew.
+
+## Agree
+
+1. Read the request, the task on the board, the code and the documents. Write nothing.
+2. Show in one message:
+   - the type of the task and its size (Size below);
+   - the chosen flow and why;
+   - the steps of that flow, in order;
+   - the steps you propose to skip, each with the reason;
+   - the key of the task, or the title of the new one and its epic when it belongs to one, or that the flow runs without a card (Card below).
+3. Stop and wait for explicit approval. Silence is not approval.
+4. After the approval, in this order:
+   1. `sdlcsb-setup`, when the agent file has no `## Agent skills` block.
+   2. `GUIDE-SYNC.md` in this directory.
+   3. The card, when the flow needs one and there is none.
+   4. The next step of the chosen flow, or the step agreed as the entry.
+
+The type or the size turns out different during the work: stop and agree anew.
+
+## Size
+
+- One result the user checks as a whole: one task.
+- Several results checked separately: propose `flow-desk-decompose`.
+- A new service from scratch or a port of a service: `flow-desk-decompose` at once, unless it has already been split into the tasks of an epic or found to be one result.
+- An edit with no result of its own, such as one label or one paragraph of a document, is not a task when you find it yourself or when you split work; there is no threshold in lines. When you split work, it goes into the task it belongs to. When you find it yourself during the work, it is a line in the report: you do not add it to the approved spec and do not create a task from it.
+
+## Card
+
+- The code flows create a task when the user gave no key, except `flow-code-release`, which works on the task it releases. `flow-desk-document` creates one too. The other flows run without a card, unless the user gave the key of a task for this very work: they take that task and end with `CLOSE.md` in this directory. The task `flow-desk-decompose` splits becomes the epic; the item `flow-desk-triage` triages and the task whose code `flow-desk-review` reviews are what the flow works on, not its card. These flows do not take them and do not run `CLOSE.md` for them.
+- Create the task as the tracker document says, with the role `needs-info` and the request in its body. It goes in progress only when it is taken into implementation.
+- A new task of an existing epic is linked to that epic; a closed epic goes back in progress.
+- Only `flow-desk-decompose` creates an epic.
+
+## Skipping steps
+
+- Skip a step only when the user approved it here or said so later. The spec of another task does not prove that a step of this one is done.
+- Propose to start at the implementation only when the task has the role `ready-for-agent` and a spec of its own: in its body, or the agent brief `triage` wrote on it. Without both, the flow runs from its first step.
+- Every step of that spec is already ticked: propose the step after the implementation, or `CLOSE.md` in this directory when the pull or merge request of the task already exists.
+
+## Postponed question
+
+The implementation raised a question and the user postpones the answer: give the task the role `needs-info` and the stage that goes with it, as the `triage-labels` document says.

@@ -12,19 +12,19 @@ Use for a branch, a pull request or changes since a commit. The last checks befo
 
 ## Steps
 
-1. Fix the target: branch point, PR number or commit range. For a PR use the tracker document to read it.
-2. `review-code` full, report-only, in fresh parallel subagents: standards, spec, security, architecture and each language in the diff. Findings carry severity Critical, Required, Optional or Nit, each checked against callers and tests.
-3. Questions about module boundaries or the direction of dependencies: `improve-codebase-architecture`.
-4. Present the findings. Gate 1: the user decides which to fix; nothing is changed before the answer.
-5. Agreed fixes: `implement` (light review inside), then `simplify-code`, then `review-code` light over the fixes.
+1. Start agreement: read and follow `../flow/START.md`.
+2. Fix the target: branch point, PR number or commit range. For a PR use the tracker document to read it.
+3. `review-code` full, report-only, in fresh parallel subagents: standards, spec, security, architecture and each language in the diff. Findings carry severity Critical, Required, Optional or Nit, each checked against callers and tests.
+4. Questions about module boundaries or the direction of dependencies: `improve-codebase-architecture`.
+5. Present the findings. Gate 1: the user decides which to fix; nothing is changed before the answer.
+6. Agreed fixes: `implement` in one fresh subagent, given the approved list of findings as its spec (light review inside), then `simplify-code`, then `review-code` light over the fixes.
 
 ## Run rules
 
 - How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Main session: interviews, specs, approvals. Fresh subagents: implementation (one per ticket) and reviews. Without subagents, run the same steps in order in the main session.
+- Main session: interviews, specs, approvals. Fresh subagents: implementation (one for the agreed fixes) and reviews. Without subagents, run the same steps in order in the main session.
 - Stop at every gate and wait for an explicit answer; silence is not approval.
-- Git: when the agent file has no `### Git workflow` block, ask the user once in the main session, before the first `implement` or `implement-spec` is dispatched, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent.
-- The tracker lifecycle (take a ticket, check blockers, close it, release dependents) belongs to `implement` and `implement-spec`; do not repeat it here.
+- Git: when the agent file has no `### Git workflow` block, ask the user once in the main session, before `implement` is dispatched, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent.
 
 ## With Atlas diagrams
 

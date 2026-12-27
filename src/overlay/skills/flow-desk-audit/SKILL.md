@@ -12,15 +12,16 @@ Use before development, at a handover or for tech-debt planning. Reviewing a cha
 
 ## Steps
 
-1. Repository map in the agent file if missing (Claude Code: `/init`).
-2. Run in parallel in fresh subagents, each reporting findings only:
+1. Start agreement: read and follow `../flow/START.md`.
+2. Repository map in the agent file if missing (Claude Code: `/init`).
+3. Run in parallel in fresh subagents, each reporting findings only:
    - `improve-codebase-architecture`: shallow and leaky modules, deepening candidates.
    - `security-and-hardening`: audit of the code and its dependencies.
    - `performance-optimization`: bottlenecks and anti-patterns.
    - Web UI only: `accessibility-engineering` (WCAG 2.2 AA), `frontend-ui-engineering`, and measured web performance through `browser-testing-with-devtools`.
-3. `constraint-driven-development`: measure coverage, dependency vulnerabilities and other metrics and hold them as the bar.
-4. One report, findings by severity. Gate 1: the user chooses which findings to fix; nothing is changed before the answer.
-5. Chosen debt: `grill-with-docs`, `to-spec`, `to-tickets` (Gate 2: spec and ticket list approval), then `flow-code-feature` from its step 7 (`implement`); small findings go to `flow-code-fix`.
+4. `constraint-driven-development`: measure coverage, dependency vulnerabilities and other metrics and hold them as the bar.
+5. One report, findings by severity. Gate 1: the user chooses which findings to fix; nothing is changed before the answer.
+6. Chosen debt: agree anew by `../flow/START.md` on the flow for it. One result goes to its code flow, several to `flow-desk-decompose`.
 
 ## Run rules
 

@@ -12,10 +12,11 @@ Use on the first day in a workspace. One more service in a configured workspace 
 
 ## Steps
 
-1. `sdlcsb-setup` in the root. Then the agent file gets the repository map: for each repository its purpose, build and test commands and, for a service, its entry points (HTTP or gRPC, consumers, jobs) and the links to its configs and deploy files (Claude Code: `/init`).
-2. **Multi-service:** `research` the links between repositories: who publishes which events, who calls which endpoints, how config and deploy values reach the services. Fresh subagents per service, one synthesis. **Single service:** `research` covers only its critical paths and its configs and deploy files.
-3. `grill-with-docs` (main session) over the cross-cutting scenarios: critical paths, tech debt, fragile dependencies. Terms to the glossary and decisions to ADRs through `domain-modeling`.
-4. `constraint-driven-development`: the shared quality bar. Gate 1: the user approves the bar.
+1. Start agreement: read and follow `../flow/START.md`.
+2. `sdlcsb-setup` in the root, unless it has already run. Then the agent file gets the repository map: for each repository its purpose, build and test commands and, for a service, its entry points (HTTP or gRPC, consumers, jobs) and the links to its configs and deploy files (Claude Code: `/init`).
+3. **Multi-service:** `research` the links between repositories: who publishes which events, who calls which endpoints, how config and deploy values reach the services. Fresh subagents per service, one synthesis. **Single service:** `research` covers only its critical paths and its configs and deploy files.
+4. `grill-with-docs` (main session) over the cross-cutting scenarios: critical paths, tech debt, fragile dependencies. Terms to the glossary and decisions to ADRs through `domain-modeling`.
+5. `constraint-driven-development`: the shared quality bar. Gate 1: the user approves the bar.
 
 ## Run rules
 

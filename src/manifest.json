@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sources": {
     "pocock": {
       "repo": "https://github.com/pdasilem/skills.git",
@@ -10,7 +10,7 @@
     "osmani": {
       "repo": "https://github.com/pdasilem/agent-skills.git",
       "ref": "atlas",
-      "sha": "3a23cfbd56c9303043ee34c26282375c6de153bb",
+      "sha": "8554e65f8b783de2b9423259ae256900fcd1441c",
       "env": "SDLCSB_SRC_OSMANI"
     }
   },
@@ -20,13 +20,6 @@
       "from": {
         "source": "pocock",
         "path": "skills/engineering/grill-with-docs"
-      }
-    },
-    {
-      "name": "wayfinder",
-      "from": {
-        "source": "pocock",
-        "path": "skills/engineering/wayfinder"
       }
     },
     {
@@ -301,16 +294,6 @@
       ]
     },
     {
-      "name": "implement-spec",
-      "overlay": true,
-      "assembledFrom": [
-        {
-          "source": "pocock",
-          "path": "skills/engineering/implement-spec"
-        }
-      ]
-    },
-    {
       "name": "to-spec",
       "overlay": true,
       "assembledFrom": [
@@ -321,20 +304,6 @@
         {
           "source": "osmani",
           "path": "skills/spec-driven-development"
-        }
-      ]
-    },
-    {
-      "name": "to-tickets",
-      "overlay": true,
-      "assembledFrom": [
-        {
-          "source": "pocock",
-          "path": "skills/engineering/to-tickets"
-        },
-        {
-          "source": "osmani",
-          "path": "skills/planning-and-task-breakdown"
         }
       ]
     },
@@ -428,6 +397,10 @@
     },
     {
       "name": "flow-code-release",
+      "overlay": true
+    },
+    {
+      "name": "flow-desk-decompose",
       "overlay": true
     },
     {
@@ -531,7 +504,7 @@
     "using-agent-skills": "flow",
     "interview-me": "grilling",
     "spec-driven-development": "to-spec",
-    "planning-and-task-breakdown": "to-tickets",
+    "planning-and-task-breakdown": "to-spec",
     "incremental-implementation": "implement",
     "test-driven-development": "tdd",
     "debugging-and-error-recovery": "diagnosing-bugs",
@@ -558,7 +531,7 @@
   ],
   "commandRewrites": {
     "spec": "to-spec",
-    "plan": "to-tickets",
+    "plan": "to-spec",
     "build": "implement",
     "test": "tdd",
     "review": "review-code",
