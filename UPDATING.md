@@ -6,6 +6,6 @@
 4. Rebuild: `node scripts/build.mjs`. `--out <dir>` builds into another folder and `--manifest <file>` reads another manifest (`pin.mjs` takes `--manifest` too); `SDLCSB_TMP` sets where source checkouts are unpacked, the system temp folder by default.
 5. Read `build-report.md`: (a) upstream changes in the files the pack uses, (b) references to skills the pack does not ship, fix them with a rewrite, an overlay edit or a dropped entry, (c) assembled skills whose sources changed, reconcile each one in `src/overlay/skills/<name>/`, then rebuild.
 6. Run `npm test`, `node scripts/build.mjs --check` and `node scripts/check-manifests.mjs`.
-7. Bump `version` in `src/manifest.json` by semver: new skill or flow is minor, text fix is patch, rename or removal is major. Rebuild so the manifests carry it.
+7. Bump `version` in `src/manifest.json` by semver: new skill or flow is minor, text fix is patch, rename or removal is major (minor before 1.0.0). Rebuild so the manifests carry it.
 8. Add a section for the version to `CHANGELOG.md`.
 9. Commit `src/`, `skills/`, `agents/`, the manifests, `docs/` and `CHANGELOG.md`, then tag `X.Y.Z`, with no `v` prefix. Pushing the tag is done by the repository owner; the release workflow publishes the GitHub release.
