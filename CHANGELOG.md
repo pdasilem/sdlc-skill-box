@@ -15,6 +15,13 @@ One request is one task with one spec, and every flow starts with an agreement.
 - `flow-code-fix`: the code stays unchanged until the short spec is approved; Gate 1 is there every time.
 - `flow-desk-audit`: the flow for the chosen debt is agreed anew.
 - Tracker documents: epics with their tasks in Atlas, GitHub and GitLab; stories, subtasks and the wayfinding section are gone, `subtask_of` is deprecated. Label documents: a table of roles by moment.
+- Tests check rules. `tdd` defines what a rule is, what gets no test and the form of the test list; tests are written only from a list the user approved, in the `## Tests` table of the spec or in chat. Access rules, tables of roles and permissions included, always get a test; so does a choice by conditions of what is kept. A row approved in chat is added to the list of the spec.
+- `to-spec`: the Tests section replaces Testing Decisions and the separate agreement of seams; a short spec has a Tests point.
+- `review-code`, `launch-check` and the reviewers check the tests against the list both ways; the fix loop writes the missing test of a listed rule, and adds or deletes no other without the user's answer; an added test that is not on the list is shown to the user and removed only on their word.
+- The floor guard reports neither the deletion of a test file that the change adds to `.constraintsignore` nor an assertion removed from it.
+- Characterisation tests in `flow-code-legacy` and `flow-code-refactor` are written from an approved list of current rules; `flow-code-port` compares with the old service once, outside the test suite.
+- Removed: a test for every scenario row, the test pyramid shares, default coverage and mutation thresholds, required widget and golden tests, contract tests against the real service, tests and time budgets as a guard against a performance regression.
+- Old tests are deleted only on the user's word.
 
 ## 0.1.0 - 2026-12-20
 

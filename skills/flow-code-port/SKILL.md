@@ -16,7 +16,7 @@ Use for one task of the port; the whole port is split by `flow-desk-decompose` f
 2. Work from the workspace root where the old service, the new repository and the shared configs are visible.
 3. `grill-with-docs` (main session): hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions to ADRs through `domain-modeling`.
 4. `to-spec`: API and broker contracts, error formats, data compatibility. Gate 1: approval of the spec with its Steps, in a later turn.
-5. `implement` in one fresh subagent, with `tdd` contract tests that run against the old service's behaviour.
+5. `implement` in one fresh subagent. Before reporting done it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite.
 6. A task that switches traffic or retires the old API: `deprecation-and-migration`. Gate 2: the user decides the traffic switch and the retirement date.
 7. `simplify-code`.
 8. `flow-code-release`: full review, launch check (go or no-go, with the rollback plan), pull request, tag, retro, closing the task.
@@ -40,4 +40,4 @@ Needs the Atlas tracker and an `### Architecture diagrams` section in the agent 
 
 ## Done
 
-Contract tests pass against both services, traffic switched or the old API retired when that is the task, full review clean, plan reconciled, the task closed or waiting for the merge.
+The comparison with the old service shows no unagreed difference, traffic switched or the old API retired when that is the task, full review clean, plan reconciled, the task closed or waiting for the merge.

@@ -114,7 +114,7 @@ Code-flow меняют код, desk-flow дают знания, решения �
 | Скилл | Что делает |
 |---|---|
 | [`implement`](skills/implement/SKILL.md) | Делает одну задачу по утверждённой спецификации, по шагам и через тесты, с лёгким ревью |
-| [`tdd`](skills/tdd/SKILL.md) | Цикл red-green на согласованных швах: антипаттерны, floor-guard, правила хороших тестов, справочники по Rust, Java, Go и Kotlin |
+| [`tdd`](skills/tdd/SKILL.md) | Цикл red-green по утверждённому списку тестов: антипаттерны, floor-guard, правила хороших тестов, справочники по Rust, Java, Go и Kotlin |
 | [`simplify-code`](skills/simplify-code/SKILL.md) | Упрощает недавно изменённый код без изменения поведения |
 
 </details>

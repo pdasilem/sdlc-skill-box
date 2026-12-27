@@ -115,6 +115,10 @@ You DO NOT refactor or rewrite code — you report findings only.
 - **Component over 200 lines**: Extract subcomponents or a custom hook.
 - **Class component in new code**: Convert to function component when modifying.
 
+## Tests
+
+With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
+
 ## Diagnostic Commands
 
 ```bash

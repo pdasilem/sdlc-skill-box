@@ -142,6 +142,10 @@ If any critical security issue is present, report it as a Critical finding and c
 - **Unnecessary dependencies** — Dependencies added but not used
 - **Missing KMP source sets** — Declaring `androidMain` code that could be `commonMain`
 
+## Tests
+
+With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
+
 ## Output Format
 
 ```

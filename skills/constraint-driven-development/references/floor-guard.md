@@ -115,6 +115,18 @@ const at = (l) => `${l.file}:${l.line}`;
 const atBase = (l) => `${l.oldPath}:${l.line} (removed)`;
 const isTest = (f) => /\.(test|spec)\.|_test\.|test_/.test(f);
 const isConstraints = (f) => /CONSTRAINTS\.md$/.test(f) || f === vaultNote;
+const globToRegExp = (glob) => new RegExp('^' + glob.split('**/')
+  .map((dirs) => dirs.split('**')
+    .map((part) => part.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))
+    .join('.*'))
+  .join('(?:.*/)?') + '$');
+const ignoreEntries = (lines) => lines.filter((l) => l.file === '.constraintsignore').map((l) => l.text.trim()).filter(Boolean);
+const addedEntries = ignoreEntries(added), removedEntries = ignoreEntries(removed);
+const countOf = (list, entry) => list.filter((x) => x === entry).length;
+const exempt = addedEntries
+  .filter((e) => countOf(addedEntries, e) > countOf(removedEntries, e))
+  .map(globToRegExp);
+const isExempt = (f) => exempt.some((re) => re.test(f));
 
 const SUPPRESSIONS = /@ts-ignore|@ts-nocheck|eslint-disable|biome-ignore|# *noqa|# *type: *ignore|istanbul ignore|nosemgrep|gitleaks:allow|Stryker disable/;
 const STUBS = /throw new (Error|NotImplemented).*[Nn]ot implemented|catch\s*\(\w*\)\s*\{\s*\}|catch\s*\{\s*\}|\bTODO\b|\bpass\s*# *stub/;
@@ -128,9 +140,9 @@ for (const l of added) {
   if (isConstraints(file) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', at(l));
 }
 
-for (const f of deleted) if (isTest(f)) flag('test-deleted', `${f} (file deleted)`);
+for (const f of deleted) if (isTest(f) && !isExempt(f)) flag('test-deleted', `${f} (file deleted)`);
 for (const l of removed) {
-  if (isTest(l.file) && !deleted.includes(l.file) && /\b(expect|assert|should)\b/.test(l.text)) {
+  if (isTest(l.file) && !isExempt(l.file) && !deleted.includes(l.file) && /\b(expect|assert|should)\b/.test(l.text)) {
     flag('assertion-removed', atBase(l));
   }
 }
@@ -200,5 +212,5 @@ process.exit(1);
 
 - **Patterns are the only stack-specific part.** Add your language's suppression and stub forms to the three regexes; the diff plumbing, the CONSTRAINTS.md checks, and the exit codes stay as-is.
 - **Atlas mode.** When the project's `CLAUDE.md` or `AGENTS.md` `## Agent skills` block names the Atlas tracker, `CONSTRAINTS.md` does not exist: the constraints are the note titled `CONSTRAINTS` in the project's vault. Pass `--vault <dir>` with the vault's absolute path and the guard finds that note, takes the vault commit that was HEAD when the code merge base was made (`git --git-dir=<dir>/.atlas/git rev-list -1 --before=<merge-base time> HEAD`), diffs the note against the work tree with `--git-dir=<dir>/.atlas/git --work-tree=<dir>`, and applies the same rules as to `CONSTRAINTS.md`. Atlas commits after every change, so the history is already there. Without `--vault` the guard behaves exactly as above; with it, a missing or duplicated note, a missing `.atlas/git`, a note the vault git does not track, or a vault with no commit as old as the merge base exits `2`. A vault commit made in the same second as the merge base counts as already there.
-- **A `.constraintsignore`** (one glob per line) lets you exempt a path the guard would otherwise flag; check each added line's file against it before flagging, so a genuine exception is a tracked file rather than a loosened rule.
+- **`.constraintsignore`** (one glob per line, at the top of the repository) names the test files in which the user approved deleting tests. Only a line that the change adds to it against the merge base counts: the guard reports neither the deletion of a matching test file nor an assertion removed from it. A line already at the merge base exempts nothing, so a later approved deletion in the same file adds its line again. To extend this to another check, check each added line's file against the same entries before flagging.
 - **This is a starting point, not a finished tool.** It is deliberately regex-shallow: it catches the cheap-road-to-green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Once you outgrow it, move to a real runner (Escalation Path level 3).

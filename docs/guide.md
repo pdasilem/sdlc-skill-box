@@ -111,14 +111,14 @@ The 15 flows and the router are in section 3, the agents are below the tables.
 
 | Skill | What it does | When |
 |---|---|---|
-| `to-spec` | Turns the conversation into a spec in the body of its task, with seams, the Steps of the work, boundaries (Always, Ask first, Never) and testing decisions; a short spec (cause, behaviour, files, what does not change) for flow-code-fix and a local change in flow-code-optimize; a change matrix and a builder check when the calling flow asks for them (a fresh subagent reads the draft as an implementer who cannot ask, and its questions come to you before the spec is shown); approval only in a later turn than the draft, then the task gets ready-for-agent; a delta spec for a shipped feature; with Atlas diagrams runs Design, quotes plan ids and after the approval runs Tie to tickets | After the interview |
+| `to-spec` | Turns the conversation into a spec in the body of its task, with the test list (rule, input, expected result), the Steps of the work and boundaries (Always, Ask first, Never); a short spec (cause, behaviour, files, what does not change, tests) for flow-code-fix and a local change in flow-code-optimize; a change matrix and a builder check when the calling flow asks for them (a fresh subagent reads the draft as an implementer who cannot ask, and its questions come to you before the spec is shown); approval only in a later turn than the draft, then the task gets ready-for-agent; a delta spec for a shipped feature; with Atlas diagrams runs Design, quotes plan ids and after the approval runs Tie to tickets | After the interview |
 
 ### Implementation
 
 | Skill | What it does | When |
 |---|---|---|
 | `implement` | One task by its approved spec: checks that the task has a spec of its own and the role ready-for-agent, takes it, goes through the Steps (step, check, commit, checkbox), continues interrupted work at the first step without a checkbox, runs review-code light; does not close the task | One fresh subagent per task |
-| `tdd` | Red-green loop at pre-agreed seams; scenario table, test pyramid, anti-patterns, floor-guard moves, characterisation tests for legacy code; good-test rules (name the change that would break the test; no change detectors, source reading, framework tests, mock assertions or test-only production code); for Rust, Java, Go and Kotlin a language reference read only for that language | Building test-first or fixing a bug with a reproducing test |
+| `tdd` | Red-green loop from the approved test list; what a rule is and what gets no test, good-test rules, the scenario table as a hint for forgotten rules, anti-patterns (no change detectors, source reading, framework tests, mock assertions or test-only production code), floor-guard moves, characterisation tests for legacy code from an approved list of current rules; for Rust, Java, Go and Kotlin a language reference read only for that language | Building test-first or fixing a bug with a reproducing test |
 | `simplify-code` | Simplifies recently changed code for clarity while preserving exact behavior, one change at a time with tests after each; ends with review-code unless the calling flow runs it right after | Code works but is harder to read than it should be |
 
 ### Review and release
@@ -156,7 +156,7 @@ The 15 flows and the router are in section 3, the agents are below the tables.
 
 | Skill | What it does | When |
 |---|---|---|
-| `constraint-driven-development` | Writes the quality bar as a contract (CONSTRAINTS.md), supplies default thresholds and watches the diff for a weakened bar | Legacy, onboarding, audits |
+| `constraint-driven-development` | Writes the quality bar as a contract (CONSTRAINTS.md), supplies default thresholds (none for coverage or mutation) and watches the diff for a weakened bar | Legacy, onboarding, audits |
 | `security-and-hardening` | Hardens code against vulnerabilities: input, authentication, storage, integrations, OWASP Top Ten | Code that takes untrusted data or manages sessions; audits |
 | `performance-optimization` | Measures first, then optimizes frontend, backend, queries; spawns the web-performance-auditor agent for a Core Web Vitals audit | Slow code, regressions, N+1 queries |
 | `accessibility-engineering` | Audits for WCAG 2.2 AA (axe-core, pa11y, audit script) and remediates; spawns the accessibility-auditor agent for a deep review | A page or component before shipping |
@@ -178,7 +178,7 @@ Reviewer and auditor personas that the skills run as fresh-context subagents. Sh
 |---|---|---|
 | `code-reviewer` | Five-axis review: correctness, readability, architecture, security, performance. Also the persona of the standards, spec and architecture reviewers in full review, and the fallback for unknown file types | review-code, launch-check |
 | `security-auditor` | Vulnerabilities and threat model: OWASP Top 10, secrets, authentication and authorization, dependency CVEs | review-code full, launch-check |
-| `test-engineer` | Test strategy and coverage analysis for the change | launch-check |
+| `test-engineer` | Test review against the test list: rules without a test, tests without a rule | launch-check |
 | `accessibility-auditor` | Deep WCAG audit with scorecard and remediation | accessibility-engineering |
 | `web-performance-auditor` | Core Web Vitals, loading, rendering and network audit | performance-optimization |
 | 9 language reviewers | Language-specific correctness, idioms and performance on the diff the brief gives; format and lint checks run on the changed files only; see the table below | review-code, launch-check |
@@ -232,7 +232,7 @@ In `launch-check` a reviewer you defined yourself in `.claude/agents/` or `~/.cl
 | `flow-code-add-service` | code | One more service, an existing repository, joins an already configured workspace. |
 | `flow-code-feature` | code | A feature, including one spanning several services, configs and deploy files, from a request or a tracker task key. |
 | `flow-code-port` | code | One task of a staged rewrite of a service in another language, same behaviour, contracts and data compatibility; the old service stays the reference until traffic moves. The whole port starts with `flow-desk-decompose`. |
-| `flow-code-fix` | code | A bug or a small change with a regression test and a review. |
+| `flow-code-fix` | code | A bug or a small change with a review, and a regression test when the broken rule gets a test. |
 | `flow-code-legacy` | code | A workspace without tests where any edit risks a regression. |
 | `flow-code-refactor` | code | Restructuring a module whose outside behaviour stays the same. |
 | `flow-code-optimize` | code | Making a working feature faster, lighter or simpler, with evidence: performance, memory, SQL, web performance, or removing branches and settings. |
@@ -248,7 +248,8 @@ In `launch-check` a reviewer you defined yourself in `.claude/agents/` or `~/.cl
 
 - Main session: interviews, specs, approvals. Fresh subagents: implementation (one for the task) and reviews. Without subagents the same steps run in order in the main session.
 - Stop at every gate and wait for an explicit answer. The spec needs approval in a later turn than the draft.
-- A subagent never asks you anything: it works with the answers the main session passed in and returns every other question to the orchestrator. `flow-code-legacy` and `flow-code-refactor` confirm the seams for the characterisation tests with you in the main session before the `tdd` subagents start.
+- A subagent never asks you anything: it works with the answers the main session passed in and returns every other question to the orchestrator. `flow-code-legacy` and `flow-code-refactor` get your approval of the list of current rules for the characterisation tests in the main session before the `tdd` subagents start.
+- Tests: a rule is a decision the program makes; it gets a test when its result depends on a combination of conditions, the order of events or state, and so does a requirement of an external service. A rule about who may do what (access, permissions) always gets a test, even with one condition. A single limit, a single default, a fall back to default values, plain saving of values and reading them back, a table of constants or a lookup in it, an error in a label or a setting, or a typo gets none, and a bug in one of these gets no regression test. When conditions decide what is kept, that is a rule and gets a test: an added item stays, a removed one does not come back. A table that says who may do what (roles, permissions) is an access rule and gets a test, although a table of constants gets none. The spec lists the tests (rule, input, expected result) and the rules left without one with the reason, and you approve the list with the spec; tests are written only from it, each before the code of its rule. A test outside the list or a rule the list misses is a question to you; with no list in the spec you approve one in chat first. Exactly the row you approve in chat is added to the Tests of the spec before any subagent starts, the only addition an approved spec takes during the work on its task; with no spec the approved list is written into the task, and without a task it stays in the chat. Review checks the tests against the list both ways. There is no coverage or mutation threshold unless you name one. Existing tests that break these rules are reported and deleted only on your word. No test uses real time, sleeps or the network beyond localhost; the code takes a clock as a parameter only when the rule itself depends on time, and production code passes it too.
 - The task lifecycle belongs to `implement` (take the task, check blockers) and `CLOSE.md` (close it); flows do not repeat it.
 - Git (commit, push, a pull or merge request, a tag) follows the `### Git workflow` block. Without it, a flow asks you once in the main session, before it dispatches the work (`implement`; in `flow-code-release` step 2, unless the calling flow already asked), whether to commit, push, open a PR or MR and tag, and when tagging, in what format, and passes the answer to every subagent; a skill run on its own asks the same once before the first git action of the run.
 - `flow-code-new-service`, `flow-code-feature` and `flow-code-port` end with `simplify-code` and hand off to `flow-code-release`, which owns the full review, the launch check, the pull request, the tag and the closing of the task. `simplify-code` skips its own review whenever the flow runs `review-code` right after it.
@@ -426,7 +427,7 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement + tdd contract tests"]
+  n5["implement + one-off comparison with the old service"]
   n4 --> n5
   n6["deprecation-and-migration (traffic switch or retirement)"]
   n5 --> n6
@@ -451,7 +452,7 @@ flowchart TD
 | 3 | `grill-with-docs` | Hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions go to ADRs. | main session |
 | 4 | `to-spec` | API and broker contracts, error formats, data compatibility. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
-| 5 | `implement`, `tdd` | One fresh subagent for the task, step by step, with tdd contract tests that run against the old service behaviour (light review inside). | fresh subagent |
+| 5 | `implement` | One fresh subagent for the task, step by step (light review inside); before reporting done it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite. | fresh subagent |
 | 6 | `deprecation-and-migration` | Only for a task that switches traffic or retires the old API. | main session |
 | | **Stop** | Gate 2: you decide the traffic switch and the retirement date | you |
 | 7 | `simplify-code` | Simplification. | fresh subagent |
@@ -460,12 +461,12 @@ flowchart TD
 
 **With Atlas diagrams:** The same plan cycle as in flow-code-feature: Design, Tie to tickets with the key of the task, implement reading plan elements, Reconcile in full review and at the end.
 
-**Done when:** Contract tests pass against both services, traffic switched or the old API retired when that is the task, full review clean, plan reconciled, the task closed or waiting for the merge.
+**Done when:** The comparison with the old service shows no unagreed difference, traffic switched or the old API retired when that is the task, full review clean, plan reconciled, the task closed or waiting for the merge.
 
 
 ### `flow-code-fix` (code flow, changes code)
 
-**When:** A bug or a small change with a regression test and a review. New behaviour is flow-code-feature; a slow feature is flow-code-optimize; a queue of reports is flow-desk-triage; a workspace without tests starts with flow-code-legacy.
+**When:** A bug or a small change with a review, and a regression test when the broken rule gets a test. New behaviour is flow-code-feature; a slow feature is flow-code-optimize; a queue of reports is flow-desk-triage; a workspace without tests starts with flow-code-legacy.
 
 ```mermaid
 flowchart TD
@@ -478,7 +479,7 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the short spec, always, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement: fix with a regression test, review-code light"]
+  n5["implement: fix with its listed test, review-code light"]
   n4 --> n5
   n6["retro"]
   n5 --> n6
@@ -495,15 +496,15 @@ flowchart TD
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
 | 2 | - | State the bug or the change in one line. | main session |
 | 3 | `diagnosing-bugs` | Find the cause without changing code. Cause unknown (flaky, race, regression): diagnosing-bugs up to the proven cause, its probes removed. Symptom known (stack trace, wrong output): trace it to the cause. Small clear change: state what changes. | main session |
-| 4 | `to-spec` | Short spec in the body of the task: the cause, what changes in the behaviour, which files, what does not change. | main session |
+| 4 | `to-spec` | Short spec in the body of the task: the cause, what changes in the behaviour, which files, what does not change, and the test or "no test" with the reason. | main session |
 | | **Stop** | Gate 1: approval of the short spec, always, in a later turn than the draft | you |
-| 5 | `implement` | For a bug a reproducing test first, red for the right reason, then the fix; the full test run once at the end; commit; light review with its fix loop inside. | fresh subagent |
+| 5 | `implement` | The test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit; light review with its fix loop inside. | fresh subagent |
 | 6 | `retro` | What would have prevented the bug. | main session |
 | 7 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
 **With Atlas diagrams:** A fix that adds or changes an element, link or flow is not a fix: stop and agree anew on flow-code-feature. Light review checks the task scope; service-diagram-update runs only if the fact drawing is now wrong.
 
-**Done when:** For a bug, a reproducing test that failed before and passes now; the full suite green, light review without open Critical or Required findings, the task closed or waiting for the merge.
+**Done when:** The test of the short spec failed before and passes now, unless it says "no test"; the full suite green, light review without open Critical or Required findings, the task closed or waiting for the merge.
 
 
 ### `flow-code-legacy` (code flow, changes code)
@@ -521,7 +522,7 @@ flowchart TD
   n2 --> n3
   n4["grill-with-docs"]
   n3 --> n4
-  n5["Confirm seams, tdd characterisation"]
+  n5["Approve the rules, tdd characterisation"]
   n4 --> n5
   n6{{"Gate 2: you choose what follows"}}
   n5 --> n6
@@ -537,16 +538,16 @@ flowchart TD
 | 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
 | 2 | `sdlcsb-setup` | Setup plus the repository map in the agent file (Claude Code: /init). | main session |
-| 3 | `constraint-driven-development` | Which checks (types, lint, secrets, tests, coverage) block work and at what thresholds; measure today's values and hold them. | main session |
+| 3 | `constraint-driven-development` | Which checks (types, lint, secrets, tests) block work and at what thresholds; measure today's values and hold them. | main session |
 | | **Stop** | Gate 1: you approve the quality bar | you |
 | 4 | `grill-with-docs` | Critical invariants (data formats, API backward compatibility), recorded as ADRs through domain-modeling. | main session |
-| 5 | `tdd` | Take the task (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: the seams are confirmed with you first, then fresh subagents per area get the confirmed seams. | main session, then fresh subagents |
+| 5 | `tdd` | Take the task (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: you approve the list of current rules first, then fresh subagents per area get the approved list. | main session, then fresh subagents |
 | | **Stop** | Gate 2: you choose what follows (a feature in flow-code-feature, a bug in flow-code-fix), as another task with its own start agreement | you |
 | 6 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
 **With Atlas diagrams:** Without fact diagrams, service-diagram draws them from the code (and creates the plan as their copy) so the next flow starts with a fact.
 
-**Done when:** The quality bar is written down, the invariants are ADRs, the area to change is covered by green characterisation tests, the next flow is named, and the task is closed or waits for the merge.
+**Done when:** The quality bar is written down, the invariants are ADRs, the approved rules of the area to change have green characterisation tests, the next flow is named, and the task is closed or waits for the merge.
 
 
 ### `flow-code-refactor` (code flow, changes code)
@@ -556,7 +557,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   n0{{"Start agreement: you approve the flow, its steps and what is skipped"}}
-  n1["Confirm seams, tdd characterisation"]
+  n1["Approve the rules, tdd characterisation"]
   n0 --> n1
   n2["improve-codebase-architecture + codebase-design"]
   n1 --> n2
@@ -581,10 +582,10 @@ flowchart TD
 |---|---|---|---|
 | 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. | main session |
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
-| 2 | `tdd` | Characterisation tests on the module current inputs and outputs: the seams are confirmed with you first, then a fresh subagent gets the confirmed seams. | main session, then fresh subagent |
+| 2 | `tdd` | Characterisation tests of the rules of the module current behaviour: you approve the list first, then a fresh subagent gets the approved list. | main session, then fresh subagent |
 | 3 | `improve-codebase-architecture`, `codebase-design` | Target boundaries and interface. | main session |
 | 4 | `grill-with-docs` | Only internals or the public interface too, how callers migrate. Decisions go to ADRs. | main session |
-| 5 | `to-spec` | Write the spec; its Steps go along expand and contract: the new structure beside the old, switch the calls in batches, remove the old. | main session |
+| 5 | `to-spec` | Write the spec; the step 2 list goes into its Tests table, and its Steps go along expand and contract: the new structure beside the old, switch the calls in batches, remove the old. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
 | 6 | `implement` | One fresh subagent for the task, step by step, with the tests green on every commit (light review inside). | fresh subagent |
 | 7 | `simplify-code`, `review-code` | Simplification, then full review. | fresh subagents |
@@ -795,7 +796,7 @@ flowchart TD
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
 | 2 | - | Repository map in the agent file if missing (Claude Code: /init). | main session |
 | 3 | `improve-codebase-architecture`, `security-and-hardening`, `performance-optimization` | In parallel, each in a fresh subagent reporting findings only. Web UI adds accessibility-engineering (WCAG 2.2 AA), frontend-ui-engineering and measured web performance through browser-testing-with-devtools. | fresh subagents |
-| 4 | `constraint-driven-development` | Measure coverage, dependency vulnerabilities and other metrics and hold them as the bar. | main session |
+| 4 | `constraint-driven-development` | Measure dependency vulnerabilities and other metrics and hold them as the bar. | main session |
 | 5 | - | One report, findings by severity. | main session |
 | | **Stop** | Gate 1: you choose which findings to fix; nothing is changed before the answer | you |
 | 6 | - | Chosen debt: a new start agreement on the flow for it. One result goes to its code flow, several to flow-desk-decompose. | main session |
@@ -838,7 +839,7 @@ flowchart TD
 | 4 | `improve-codebase-architecture` | Optional: questions about module boundaries or the direction of dependencies. | main session |
 | 5 | - | Present the findings. | main session |
 | | **Stop** | Gate 1: you decide which to fix; nothing is changed before the answer | you |
-| 6 | `implement`, `simplify-code`, `review-code` | Agreed fixes through implement in one fresh subagent, with the approved list of findings as its spec (light review inside), then simplify-code, then review-code light over the fixes. | fresh subagents |
+| 6 | `implement`, `simplify-code`, `review-code` | You approve the test list for the findings, then agreed fixes go through implement in one fresh subagent, with the approved list of findings as its spec and that test list (light review inside), then simplify-code, then review-code light over the fixes. | fresh subagents |
 
 **With Atlas diagrams:** The architecture reviewer reconciles plan and fact (architecture-plan Reconcile, report only) and the report lists drift by element id.
 
@@ -1062,11 +1063,11 @@ flowchart TD
 | Plus | Your own floor-guard read of the diff: a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold | The same floor-guard read |
 | Report | One heading per language reviewer, findings tagged with their axis | Headings Standards, Spec, Security, Architecture and one per language |
 
-Rules for both modes: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Only Critical and Required enter the fix-up loop: one fresh implementer subagent fixes them, and the fix commits are reviewed the same way, for at most two fix rounds; Critical or Required findings left after the second round go to you. Report-only skips the loop: nothing is changed or committed and the findings are returned. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it.
+Rules for both modes: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Only Critical and Required enter the fix-up loop: one fresh implementer subagent fixes them, and the fix commits are reviewed the same way, for at most two fix rounds; Critical or Required findings left after the second round go to you. Report-only skips the loop: nothing is changed or committed and the findings are returned. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it. With a test list, the reviewers check the tests against it both ways: a listed rule with no test in any repository of the change and a test added by the change that is not on the list are Required, and a rule the list misses is a question to you. The fix loop writes the test of a listed rule that has none; without your answer it adds no other test and deletes none. A test added by the change that is not on the list is not handed to the implementer: it is shown to you and removed only on your word.
 
 **Why it saves tokens.** The expensive reviewers run once, at the end of a flow. After the implementation only the languages actually present in the diff are reviewed, each reviewer sees only its own files, and no reviewer inherits the working context of the implementer.
 
-**`launch-check`.** A separate gate before production: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a `review-code` full report of the same change in the session (`flow-code-release` passes it) and no commits after it, it takes that report's code, security and language findings and starts only `test-engineer`; after later commits it runs the full fan-out for the new commits' files only. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only when the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment.
+**`launch-check`.** A separate gate before production, where every reviewer gets the test list and `test-engineer` checks the tests against it both ways: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a `review-code` full report of the same change in the session (`flow-code-release` passes it) and no commits after it, it takes that report's code, security and language findings and starts only `test-engineer`; after later commits it runs the full fan-out for the new commits' files only. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only when the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment.
 
 ## 7. Install and update
 

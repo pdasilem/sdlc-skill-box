@@ -165,10 +165,7 @@ Adapt to the project's chosen architecture (Clean Architecture, MVVM, feature-fi
 
 ### Testing (Required)
 
-- **Missing unit tests** — State manager changes must have corresponding tests
-- **Missing widget tests** — New/changed widgets should have widget tests
-- **Missing golden tests** — Design-critical components should have pixel-perfect regression tests
-- **Untested state transitions** — All paths (loading→success, loading→error, retry, empty) must be tested
+- **Test list** — With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user
 - **Test isolation violated** — External dependencies must be mocked; no shared mutable state between tests
 - **Flaky async tests** — Use `pumpAndSettle` or explicit `pump(Duration)`, not timing assumptions
 

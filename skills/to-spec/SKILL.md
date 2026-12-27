@@ -12,9 +12,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
-
-Check with the user that these seams match their expectations.
+2. Draft the test list: call the Skill tool with "tdd" and apply its Rules that get tests and Test list sections. If the Skill tool refuses it, read `../tdd/SKILL.md`. The list is approved together with the spec.
 
 3. If the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Design for every decision of the spec the plan does not show yet.
 
@@ -28,12 +26,13 @@ Check with the user that these seams match their expectations.
 
 ## Short spec
 
-When the calling flow asks for a short spec, skip steps 3 and 4 and the template and draft only the four points below. The rest of the process stays the same, the approval and the order of publishing included.
+When the calling flow asks for a short spec, skip steps 3 and 4 and the template and draft only the five points below. The rest of the process stays the same, the approval and the order of publishing included.
 
 - **Cause**: why the change is needed.
-- **Behavior**: what changes, and the seam where a test shows it.
+- **Behavior**: what changes.
 - **Files**: which files change.
 - **Not changed**: what stays as it is.
+- **Tests**: the rows of the test list, or "no test" with the reason.
 
 ## Builder check
 
@@ -90,16 +89,18 @@ The steps of the work, in order, each a checkbox with the way it is verified:
 
 - [ ] <what the step changes>. Check: <the test, command or observation that proves it>
 
+- A test named in a Check comes from the Tests table.
 - Preparatory refactoring goes first: make the change easy, then make the easy change.
 - A wide replacement (one mechanical change with call sites across the codebase) goes in this order: add the new form beside the old, move the call sites over in batches, remove the old form once nothing uses it.
 
-## Testing Decisions
+## Tests
 
-A list of testing decisions that were made. Include:
+The test list as the `tdd` skill defines it.
 
-- A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+| Rule | Input | Expected result |
+| --- | --- | --- |
+
+No test: <the rules that need none, each with the reason>
 
 ## Boundaries
 

@@ -29,7 +29,7 @@ Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give
 
 ### Ways to construct one, in roughly this order
 
-1. **Failing test** at whatever seam reaches the bug: unit, integration, e2e.
+1. **Failing test** at whatever seam reaches the bug: unit, integration, e2e. Before the test list is approved it is a throwaway, removed like a probe; the test that stays is the listed one.
 2. **Curl / HTTP script** against a running dev server.
 3. **CLI invocation** with a fixture input, diffing stdout against a known-good snapshot.
 4. **Headless browser script** (Playwright / Puppeteer) that drives the UI and asserts on DOM/console/network.
@@ -121,6 +121,8 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
+Which test it is comes from the `tdd` skill (call the Skill tool with "tdd"): a bug in a rule that gets a test gets the listed test that repeats it, and with no approved list you show the list and wait for the user's yes. A bug in what gets no test by that skill, such as a single limit, a default, an error in a label or a setting, or a typo, gets no regression test, and the spec, or with no spec the report, says "no test" with the reason.
+
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
 A correct seam is one where the test exercises the **real bug pattern** as it occurs at the call site. If the only available seam is too shallow (single-caller test when the bug needs multiple callers, unit test that can't replicate the chain that triggered the bug), a regression test there gives false confidence.
@@ -142,7 +144,7 @@ If a correct seam exists:
 Required before declaring done:
 
 - [ ] Original repro no longer reproduces (re-run the Phase 1 loop)
-- [ ] Regression test passes (or absence of seam is documented)
-- [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
+- [ ] Regression test passes (or the reason for none is stated: no rule that gets a test broken, or no correct seam)
+- [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix), and any throwaway loop test
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the PR body, or in the commit body when the `### Git workflow` block allows a body, so the next debugger learns

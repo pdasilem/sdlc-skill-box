@@ -1,6 +1,6 @@
 ---
 name: constraint-driven-development
-description: Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane default thresholds when they have no number in mind, records everything in CONSTRAINTS.md, and watches the diff for a weakened bar — new @ts-ignore or eslint-disable suppressions, skipped or deleted tests, assertions stripped out, unimplemented stubs, thresholds edited down. Use when no quality bar is written down, when the user says "set up constraints" or "define our standards", when the user wants dimensions they care about — accessibility, web performance, coverage — set up as enforced constraints, when an agent keeps silencing checks or skipping tests to get to green, when you need a coverage or performance threshold and don't know what number to pick, or when an agent writes more code than anyone will read.
+description: Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane default thresholds when they have no number in mind, records everything in CONSTRAINTS.md, and watches the diff for a weakened bar — new @ts-ignore or eslint-disable suppressions, skipped or deleted tests, assertions stripped out, unimplemented stubs, thresholds edited down. Use when no quality bar is written down, when the user says "set up constraints" or "define our standards", when the user wants dimensions they care about — accessibility, web performance, coverage — set up as enforced constraints, when an agent keeps silencing checks or skipping tests to get to green, when you need a performance threshold and don't know what number to pick, or when an agent writes more code than anyone will read.
 ---
 
 # Constraint-Driven Development
@@ -65,7 +65,6 @@ Never ask what you can read. Before the first question, gather:
 | Language and stack | `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` |
 | Test runner | dev dependencies, `test` script, existing test files |
 | Existing linters | `eslint.config.*`, `biome.json`, `.ruff.toml` |
-| Coverage today | `coverage/` output, or run the suite once |
 | CI | `.github/workflows/`, `.gitlab-ci.yml` |
 | Agent harness | `.claude/`, `.codex/`, `AGENTS.md` |
 
@@ -77,14 +76,13 @@ Follow the one-question-at-a-time discipline from `grilling`, with one change: e
 
 ```
 Q1: Beyond the floor, which of these do you want enforced?
-    (a) Test coverage on new code
-    (b) Security scanning
-    (c) Performance budgets
-    (d) Accessibility
-    (e) Architecture boundaries
-GUESS: (a) and (b) — you have a test runner already and you're handling user input.
-DEFAULT if unsure: (a) and (b).
-Say what each pick costs: (c) and (d) need a running URL, (e) needs a rules file written.
+    (a) Security scanning
+    (b) Performance budgets
+    (c) Accessibility
+    (d) Architecture boundaries
+GUESS: (a) — you're handling user input.
+DEFAULT if unsure: (a).
+Say what each pick costs: (b) and (c) need a running URL, (d) needs a rules file written.
 ```
 
 ```
@@ -120,7 +118,7 @@ Last reviewed: <YYYY-MM-DD> by @<owner>
 
 - No new suppression comments: `@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`
 - No unimplemented stubs: `throw new Error("Not implemented")`, empty `catch {}`
-- No skipped or deleted tests without a reason in the commit message
+- No test skipped to get green, and none skipped without a reason in the commit message; a test or a test file is deleted only on the user's word
 - No secrets in source
 - This file does not get weakened to make a change pass
 
@@ -131,7 +129,6 @@ Last reviewed: <YYYY-MM-DD> by @<owner>
 | Types | Zero type errors | `tsc --noEmit` | every edit |
 | Lint | Zero errors from our config | `biome check` | every edit |
 | Secrets | No secrets in source | `gitleaks dir . --redact` | every edit |
-| Coverage | Changed lines ≥ 80% covered | `vitest run --coverage` + git diff | task end, CI |
 | Security: code | Nothing at high or above | `npm run check:security` | CI |
 | Security: deps | Nothing at high or above | `osv-scanner scan source -r .` | CI |
 | Accessibility | Zero critical or serious | `npm run check:a11y` | preview deploy |
@@ -144,7 +141,6 @@ number and no command in this column is an aspiration, not a constraint.
 
 | Metric | Today | Direction |
 |--------|-------|-----------|
-| Project coverage | 62.4% | must not fall |
 | Bundle size (main) | 184 kB | must not grow |
 
 ## Exceptions
@@ -193,7 +189,7 @@ Add each one to the project's own script so it's reproducible without an agent:
 {
   "scripts": {
     "check:fast": "tsc --noEmit && eslint . && gitleaks dir . --redact --no-banner",
-    "check:task": "npm run check:fast && vitest run --coverage",
+    "check:task": "npm run check:fast && vitest run",
     "check:security": "semgrep scan --config p/default --strict --json > semgrep-results.json && node scripts/quality-gate.mjs semgrep semgrep-results.json",
     "check:a11y": "axe \"$PREVIEW_URL\" --tags wcag2a,wcag2aa,wcag21aa --stdout > axe-results.json && node scripts/quality-gate.mjs axe axe-results.json",
     "check:full": "npm run check:task && npm run check:security && osv-scanner scan source -r ."
@@ -214,13 +210,13 @@ The single biggest mistake is running everything everywhere. A check that stalls
 | Phase | Command | What runs | Budget |
 |-------|---------|-----------|--------|
 | BUILD | `/implement` | Types, lint, secrets, the floor | under 5s, changed file only |
-| VERIFY | `/tdd` | Related tests, coverage on changed lines | under 90s |
+| VERIFY | `/tdd` | Related tests | under 90s |
 | REVIEW | `/review-code` | Everything, plus the guards below | minutes |
 | SHIP | `/launch-check` | Direction checks, no regressions | CI |
 
 Two rules that keep this tolerable:
 
-1. **Scope to the diff.** Check the lines this change touched, not the whole repo. Coverage of changed lines is a number the agent can move; project coverage is one it inherited.
+1. **Scope to the diff.** Check the lines this change touched, not the whole repo.
 2. **Cost decides placement.** Anything over a few seconds moves out of the edit loop. Mutation testing on a whole repo takes hours; on the files a change touched it takes under a minute, which is the difference between a check people run and one they don't.
 
 ### Step 6: Guard the bar itself
@@ -230,7 +226,7 @@ Someone will point out that if the agent writes the code and the checks, the che
 Agents don't craft clever loopholes. They hit a red check and take the cheapest road to green. Watch for these five moves in the diff, at review time:
 
 1. **The threshold moved.** A budget lowered, a severity dropped, a check removed from the fast stage. Compare `CONSTRAINTS.md` against its state at the branch point.
-2. **A test got easier.** `.skip` added, a test file deleted, assertions pulled out of tests that stayed.
+2. **A test got easier.** `.skip` added, a test or a test file deleted without the user's word (for a deletion the user approved, the same change adds a line with the file to `.constraintsignore`), assertions pulled out of tests that stayed.
 3. **A checker got silenced.** New `@ts-ignore` or `eslint-disable`. Four suppressions deserve special attention because they switch off a check you're relying on: `istanbul ignore` drops code from coverage instead of testing it, `Stryker disable` hides a surviving mutant, `nosemgrep` and `gitleaks:allow` do it for security findings.
 4. **Work is unfinished.** A stub that throws, an empty `catch` turning a failure into silence, a `TODO` standing where the implementation should be.
 5. **An exception appeared.** A new row in the Exceptions table nobody discussed.
@@ -249,7 +245,7 @@ A bar made entirely of the third kind is worth less than one with an outside opi
 
 ### Step 7: Ratchets, when you don't have a number
 
-Set 80% coverage on a codebase at 62% and you get a red build forever, then a team that learns to ignore red builds.
+Set a 150 kB bundle budget on a build that weighs 184 kB and you get a red build forever, then a team that learns to ignore red builds.
 
 The alternative asks for no decision: record where you are, then refuse to get worse. Put it in the "Measured, not yet enforced" table with today's number and a direction. Every check compares against the recorded value, not an aspiration. When a number improves, update it; when it drops, that's the finding.
 
@@ -261,15 +257,14 @@ When the user has no opinion, use these. They're chosen to be met by most codeba
 
 | Constraint | Default | Why this number |
 |------------|---------|-----------------|
-| Coverage of changed lines | ≥ 80% | High enough to force a test, low enough to allow a config line |
-| Project coverage | today's value, must not fall | No argument needed to adopt |
-| Mutation score (if used) | ≥ 60% to start | Typical for a suite never mutated before; 80% is mature |
 | Dependency vulnerabilities | nothing at high or above | Below that is mostly noise |
 | LCP | ≤ 2500 ms | Core Web Vitals "good" threshold |
 | CLS | ≤ 0.1 | Same |
 | Accessibility | zero critical or serious axe violations | Moderate and minor are often debatable |
 | Exception lifetime | 90 days | Long enough to plan the fix, short enough to remember |
 | Ratchet tolerance | 0.5% | Absorbs drift when an unrelated file moves the number |
+
+A coverage or mutation threshold is set only when the user names it. When the code falls short of it, show the user the rules without a test and ask; write no test for the number.
 
 State the number and the reason together. A threshold without a rationale gets deleted by the next person who hits it.
 
@@ -290,8 +285,8 @@ Most projects should stop at 2. Move to 3 when you're maintaining more than abou
 | Excuse | Reality |
 |--------|---------|
 | "We'll add constraints once the code settles" | Code settles around whatever was allowed while it was moving |
-| "The tests are the constraints" | Tests you wrote prove you agree with yourself; they say nothing about coverage of new code, dependency risk, or bundle growth |
-| "We can't hit 80% coverage" | Then don't set 80%. Set today's number and hold it |
+| "The tests are the constraints" | Tests you wrote prove you agree with yourself; they say nothing about dependency risk or bundle growth |
+| "We can't hit that budget" | Then don't set it. Set today's number and hold it |
 | "This will slow the agent down" | Only if you put slow checks in the fast loop. That's a placement error, not an argument against constraints |
 | "I'll remember what our standards are" | The agent won't, and it's writing most of the code |
 | "Constraints will block us shipping" | An exception with an owner and a date unblocks you. Deleting the constraint unblocks everyone forever |
@@ -331,6 +326,6 @@ The skill was applied correctly when:
 - `grilling` — the one-question-at-a-time discipline this skill's intake borrows
 - `review-code` — how to review; this skill decides what the review enforces
 - `ci-cd-and-automation` — building the pipeline these constraints run in
-- `tdd` — the suite that coverage and mutation constraints measure
+- `tdd` — the suite that the constraints run
 - `security-and-hardening` — what the security dimension should contain
 - `performance-optimization` — where the performance numbers come from

@@ -50,7 +50,7 @@ Categorize every finding, using the same severity labels as the `review-code` sk
 
 **Critical** — Blocks merge (security vulnerability, data loss risk, broken functionality)
 
-**Required** — Must address before merge (missing test, wrong abstraction, poor error handling)
+**Required** — Must address before merge (wrong abstraction, poor error handling)
 
 **Optional** — Worth considering but not required (a simpler design, a useful refactor)
 
@@ -88,7 +88,7 @@ Categorize every finding, using the same severity labels as the `review-code` sk
 
 ## Rules
 
-1. Review the tests first — they reveal intent and coverage
+1. Review the tests first — they reveal intent. With a test list (the spec's and any the user approved, together), compare them both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user
 2. Read the spec or task description before reviewing code
 3. Every Critical and Required finding should include a specific fix recommendation
 4. Don't approve code with Critical issues

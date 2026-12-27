@@ -34,7 +34,7 @@ Measure before optimizing. Performance work without measurement is guessing — 
 2. IDENTIFY → Find the actual bottleneck (not assumed)
 3. FIX      → Address the specific bottleneck
 4. VERIFY   → Measure again; keep or revert
-5. GUARD    → Add monitoring or tests to prevent regression
+5. GUARD    → Add monitoring to catch a regression
 ```
 
 ### Step 1: Measure
@@ -166,16 +166,11 @@ A section in the PR description or a `PERF.md` in the repo both work. When the p
 Guard the metric the user actually feels, not every available number. Use the
 same LCP, INP, p95 latency, or other primary metric that justified the fix.
 
-Use two complementary layers when the surface is user-facing:
+When the surface is user-facing, use field monitoring: alert on a meaningful p75
+movement in RUM data. Use attributed `web-vitals` data to locate the cause; treat
+CrUX's rolling window as confirmation rather than an immediate alert.
 
-- **Synthetic CI gate:** Catch reproducible regressions before merge with a
-  performance budget. Repeat noisy measurements or compare a median/trend so
-  normal run-to-run variance does not turn the gate into a flaky check.
-- **Field monitoring:** Alert on a meaningful p75 movement in RUM data. Use
-  attributed `web-vitals` data to locate the cause; treat CrUX's rolling window
-  as confirmation rather than an immediate alert.
-
-When either guard fires, return to Step 1 and establish a fresh baseline before
+When the alert fires, return to Step 1 and establish a fresh baseline before
 proposing another fix.
 
 **Set budgets and enforce them:**
@@ -185,18 +180,12 @@ JavaScript bundle: < 200KB gzipped (initial load)
 CSS: < 50KB gzipped
 Images: < 200KB per image (above the fold)
 Fonts: < 100KB total
-API response time: < 200ms (p95)
-Time to Interactive: < 3.5s on 4G
-Lighthouse Performance score: ≥ 90
 ```
 
 **Enforce in CI:**
-The Lighthouse CI CLI package is `@lhci/cli`; unscoped `lhci` on npm is not it.
 
 ```bash
 npx bundlesize --config bundlesize.config.json
-
-npx --package=@lhci/cli lhci autorun
 ```
 
 ## Audit Mode (web applications only)
@@ -269,5 +258,5 @@ After any performance-related change:
 - [ ] No N+1 queries in new data fetching code
 - [ ] Any new index is justified by a query plan before and after, and its write cost was considered
 - [ ] Any new cache states what it keys on and how it goes stale
-- [ ] The measured user-facing metric has a synthetic budget or field monitor that can detect regression
+- [ ] The measured user-facing metric has a field monitor that can detect regression
 - [ ] Existing tests still pass (optimization didn't break behavior)

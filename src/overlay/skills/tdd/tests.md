@@ -2,7 +2,7 @@
 
 ## Good Tests
 
-**Integration-style**: test through real interfaces, not mocks of internal parts.
+**Through the public interface**: test through real interfaces, not mocks of internal parts.
 
 Good, observable behavior:
 
@@ -21,8 +21,8 @@ Characteristics:
 - Uses public API only
 - Survives internal refactors
 - Describes WHAT, not HOW
-- One logical assertion per test, one concept per test
-- Named as a specification: what happens, under which condition
+- One rule per test, its inputs in one table
+- Named by the rule: what happens, under which condition
 - Self-contained: each test shows its own setup, even at the cost of repetition
 
 ## Bad Tests
@@ -49,9 +49,9 @@ Red flags:
 Bad, bypasses the interface to verify:
 
 ```typescript
-test("createUser saves to database", async () => {
-  await createUser({ name: "Alice" });
-  const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
+test("a paid order is refunded on cancel", async () => {
+  await cancelOrder(paidOrder.id);
+  const row = await db.query("SELECT * FROM refunds WHERE order_id = ?", [paidOrder.id]);
   expect(row).toBeDefined();
 });
 ```
@@ -59,10 +59,10 @@ test("createUser saves to database", async () => {
 Good, verifies through the interface:
 
 ```typescript
-test("createUser makes user retrievable", async () => {
-  const user = await createUser({ name: "Alice" });
-  const retrieved = await getUser(user.id);
-  expect(retrieved.name).toBe("Alice");
+test("a paid order is refunded on cancel", async () => {
+  await cancelOrder(paidOrder.id);
+  const cancelled = await getOrder(paidOrder.id);
+  expect(cancelled.refunded).toBe(100);
 });
 ```
 

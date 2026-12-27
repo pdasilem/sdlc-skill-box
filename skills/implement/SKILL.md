@@ -29,7 +29,7 @@ The spec leaves something open and a wrong guess would matter: stop and ask the 
 
 Touch only what the task needs. Don't clean up adjacent code, refactor files you aren't changing, modernize syntax you are only reading, or add features that aren't in the spec. Whatever you notice outside the task goes into a "noticed but not touching" list in your report; don't fix it.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams. If the Skill tool refuses a skill, read `../<name>/SKILL.md` and follow it.
+Call the Skill tool with "tdd" before the first test: tests come only from the approved test list, each written before the code of its rule. If the Skill tool refuses a skill, read `../<name>/SKILL.md` and follow it.
 
 Work in small increments within a step: implement the smallest complete piece, run the targeted tests and the typecheck, commit it to the current branch, then take the next piece. Each commit leaves the project building with the existing tests green; one logical change per commit. Run single test files regularly and the full test suite once at the end.
 

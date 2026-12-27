@@ -13,9 +13,9 @@ Don't mock:
 - Internal collaborators
 - Anything you control
 
-Prefer, in this order: the real implementation, a fake (in-memory version), a stub (canned data), an interaction mock (verifies calls; use sparingly). Crash and rollback behavior needs the real boundary: an injected exception is not process termination, and a mocked transaction call is not a database rollback.
+Prefer, in this order: the real implementation, a fake (in-memory version), a stub (canned data). Crash and rollback behavior needs the real boundary: an injected exception is not process termination, and a mocked transaction call is not a database rollback.
 
-Every mocked boundary needs a contract test or a recorded fixture, see Mock drift in the `tdd` skill.
+The stub of an external service follows Mock drift in the `tdd` skill.
 
 ## Designing for Mockability
 
@@ -41,6 +41,8 @@ function processPayment(order) {
   return client.charge(order.total);
 }
 ```
+
+A clock is passed in only when the rule itself depends on time, as an ordinary parameter that production code passes too. No constructor, method or flag that only tests call.
 
 **2. Prefer SDK-style interfaces over generic fetchers**
 

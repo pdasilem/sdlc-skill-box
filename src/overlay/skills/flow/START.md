@@ -25,7 +25,7 @@ The type or the size turns out different during the work: stop and agree anew.
 - One result the user checks as a whole: one task.
 - Several results checked separately: propose `flow-desk-decompose`.
 - A new service from scratch or a port of a service: `flow-desk-decompose` at once, unless it has already been split into the tasks of an epic or found to be one result.
-- An edit with no result of its own, such as one label or one paragraph of a document, is not a task when you find it yourself or when you split work; there is no threshold in lines. When you split work, it goes into the task it belongs to. When you find it yourself during the work, it is a line in the report: you do not add it to the approved spec and do not create a task from it.
+- An edit with no result of its own, such as one label or one paragraph of a document, is not a task when you find it yourself or when you split work; there is no threshold in lines. When you split work, it goes into the task it belongs to. When you find it yourself during the work, it is a line in the report: you do not add it to the approved spec and do not create a task from it. The only addition to an approved spec during the work on its task is the row of a test the user approves, as the `tdd` skill says.
 
 ## Card
 

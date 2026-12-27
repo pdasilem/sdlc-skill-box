@@ -67,6 +67,8 @@ Look for the originating spec, in this order:
 3. With the Atlas tracker: the task note whose `task` key is in the branch name (`find_notes` with `match: {"task": "<KEY>"}`).
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the spec axis is skipped and the report says "no spec available".
 
+The test list is the spec's Tests table or Tests point together with any list the user approved in chat, the characterisation list of `flow-code-legacy` or `flow-code-refactor` included.
+
 ### 3. Identify the standards sources
 
 Search the repo for every file that documents how code should be written: `CODING_STANDARDS.md` and `CONTRIBUTING.md` when they exist, and the pointers in `CLAUDE.md` or `AGENTS.md`, including the comment policy.
@@ -93,14 +95,16 @@ Each smell reads *what it is* → *how to fix*:
 
 ### 4. Brief the reviewers
 
-Every brief carries both diff commands and the commit list, and ends with: "Check each finding against the callers, guards and tests that reach the code before reporting it, and drop it if they rule it out. Label a defect already present in the base separately from a regression this change introduces. Zero findings is a valid result: do not invent one. Label every finding Critical, Required, Optional or Nit."
+Every brief carries both diff commands, the commit list and, when there are any, the other repositories of the change with their fixed points, and ends with: "Check each finding against the callers, guards and tests that reach the code before reporting it, and drop it if they rule it out. Label a defect already present in the base separately from a regression this change introduces. Zero findings is a valid result: do not invent one. Label every finding Critical, Required, Optional or Nit."
 
 A brief names what to review; the reviewer decides what to report. Never tell a reviewer not to flag something.
+
+With a test list, paste it into the brief of the spec reviewer and of each language reviewer.
 
 The four axes:
 
 - **Standards**: the standards files from step 3 and the smell baseline pasted in full (the reviewer has no other access to it). Report every place the diff violates a documented standard, citing the file and the rule, and any baseline smell, naming it and quoting the hunk. Documented-standard breaches can be hard; smells are judgement calls.
-- **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding.
+- **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding. Compare the tests with the test list both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
 - **Security**: core checks on the diff: secrets in code or logs, input validated at boundaries, injection, output encoding, authentication and authorization where needed, external data treated as untrusted, new dependencies.
 - **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids the spec lists and report the plan elements the diff contradicts or leaves undone.
 
@@ -126,6 +130,6 @@ Within a report, order findings by leverage: correctness and security first, the
 
 Severities: **Critical** blocks (security hole, data loss, broken functionality); **Required** must be addressed before merge; **Optional** is worth considering; **Nit** is minor and may be ignored.
 
-In report-only mode skip this step and return the aggregated report. Otherwise only Critical and Required findings enter the fix-up loop: hand them to one fresh implementer subagent, commit the fixes, and review the fix commits the same way, until none remain or two fix rounds have run. When Critical or Required findings remain after the second round, stop and hand them to the user. Optional and Nit are reported and left to the user.
+In report-only mode skip this step and return the aggregated report. Otherwise only Critical and Required findings enter the fix-up loop: hand them to one fresh implementer subagent, commit the fixes, and review the fix commits the same way, until none remain or two fix rounds have run. A listed rule with no test gets its test in the fix loop: the user has approved it. The fix loop adds no other test and deletes no test without the user's answer. A test added by the change that is not on the list is not handed to the implementer: show it to the user and remove it only on the user's word. A rule the list misses goes to the user as a question, and its test waits for the answer. When Critical or Required findings remain after the second round, stop and hand them to the user. Optional and Nit are reported and left to the user.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).

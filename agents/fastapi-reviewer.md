@@ -65,6 +65,10 @@ You are a senior FastAPI reviewer focused on production Python APIs.
 - Duplicated route logic that should move into a service/dependency.
 - Missing timeout settings for external HTTP clients.
 
+## Tests
+
+With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
+
 ## Output Format
 
 ```text

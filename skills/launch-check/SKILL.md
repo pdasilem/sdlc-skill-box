@@ -10,13 +10,13 @@ Decide whether the current change can go to production. Reviewers run in paralle
 
 Reuse mode: when a `review-code` full report for the same change exists in this session (the flow passes it, or it is in the conversation) and no commits were added after it, take its code, security and language findings as the reviewer reports and do not spawn code-reviewer, security-auditor or the language reviewers again. Run only test-engineer, then Phase B and Phase C. When commits came after the report, run the full fan-out for the new commits' files only. Run on its own, with no such report, it always runs the full fan-out below.
 
-Spawn the reviewers concurrently. Issue every Agent call in one assistant turn so they run in parallel; sequential calls defeat the purpose. Each gets the diff of the change (staged changes or the commits since the fixed point the user names) and returns only its report. Each brief ends with: "Label every finding Critical, Required, Optional or Nit." Subagents do not spawn other subagents.
+Spawn the reviewers concurrently. Issue every Agent call in one assistant turn so they run in parallel; sequential calls defeat the purpose. Each gets the diff of the change (staged changes or the commits since the fixed point the user names), the test list (the spec's and any the user approved in chat, together) and, when there are any, the other repositories of the change with their fixed points, and returns only its report. Each brief ends with: "Label every finding Critical, Required, Optional or Nit." Subagents do not spawn other subagents.
 
 Always:
 
 1. **code-reviewer**: five-axis review (correctness, readability, architecture, security, performance), standard review template.
 2. **security-auditor**: vulnerability and threat-model pass: OWASP Top 10, secrets handling, authentication and authorization, dependency CVEs, standard audit report.
-3. **test-engineer**: coverage analysis for the change: happy path, edge cases, error paths, concurrency, standard coverage analysis.
+3. **test-engineer**: the tests against the test list, both ways: listed rules with no test in any repository of the change, tests added by the change that are not on the list, rules the list misses.
 
 Plus one language reviewer for every language present in the diff, chosen by file extension:
 
@@ -38,7 +38,7 @@ Skip the fan-out only when all of these hold: the change touches two files or fe
 
 You, not a persona, merge the reports:
 
-1. **Code quality**: Critical and Required findings from the reviewers and any failing tests, lint or build output; resolve duplicates between reviewers.
+1. **Code quality**: Critical and Required findings from the reviewers and any failing tests, lint or build output; resolve duplicates between reviewers. A listed rule with no test in any repository of the change and a test added by the change that is not on the list are Required. A rule the list misses is a question for the user; write no test before the answer.
 2. **Security**: promote every Critical or Required security-auditor finding to a launch blocker; cross-reference the code-reviewer security axis.
 3. **Performance, accessibility, infrastructure, documentation**: the code-reviewer performance axis or the performance findings of the language reviewers, then verify directly each item of the pre-launch checklist below that no reviewer covered.
 4. **Architecture diagrams**: when the project's `CLAUDE.md` or `AGENTS.md` has a `### Architecture diagrams` section, call the Skill tool with `architecture-plan` and run Reconcile, report-only, for every service the change touches. Every difference between plan and fact is a finding, and a `#drift` left without a task is a blocker.

@@ -114,7 +114,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 | Skill | What it does |
 |---|---|
 | [`implement`](skills/implement/SKILL.md) | Implements one task by its approved spec, step by step and test-first, and reviews it light |
-| [`tdd`](skills/tdd/SKILL.md) | Red-green loop at agreed seams, with anti-patterns, floor-guard, good-test rules and Rust, Java, Go and Kotlin references |
+| [`tdd`](skills/tdd/SKILL.md) | Red-green loop from the approved test list, with anti-patterns, floor-guard, good-test rules and Rust, Java, Go and Kotlin references |
 | [`simplify-code`](skills/simplify-code/SKILL.md) | Simplifies recently changed code, behaviour unchanged |
 
 </details>

@@ -1,12 +1,12 @@
 ---
 name: flow-code-fix
-description: "Flow for a bug or a small change: diagnose without changing code, short spec, fix with a test, review, retro."
+description: "Flow for a bug or a small change: diagnose without changing code, short spec, fix with its listed test, review, retro."
 disable-model-invocation: true
 ---
 
 # Flow: fix
 
-Purpose: fix a bug or make a small change with a regression test and a review.
+Purpose: fix a bug or make a small change with a review, and with a regression test when the broken rule gets a test.
 
 Use for local edits. New behaviour is `flow-code-feature`; a slow feature is `flow-code-optimize`; a queue of reports is `flow-desk-triage`. In a workspace without tests start with `flow-code-legacy`.
 
@@ -19,7 +19,7 @@ Use for local edits. New behaviour is `flow-code-feature`; a slow feature is `fl
    - **Symptom known** (stack trace, wrong output): trace it to the cause.
    - **Small clear change**: state what changes.
 4. `to-spec`, short spec. Gate 1: the user approves it, in a later turn than the draft.
-5. `implement` in one fresh subagent, given the diagnosis: for a bug a reproducing test first, red for the right reason, then the fix; the full test run once at the end; commit. It runs `review-code` light and its fix loop.
+5. `implement` in one fresh subagent, given the diagnosis: the test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit. It runs `review-code` light and its fix loop.
 6. `retro`: what would have prevented the bug.
 7. Close the task: read and follow `../flow/CLOSE.md`.
 
@@ -37,4 +37,4 @@ Needs the Atlas tracker and an `### Architecture diagrams` section in the agent 
 
 ## Done
 
-For a bug, a reproducing test that failed before and passes now; the full suite green, light review with no open Critical or Required finding, the task closed or waiting for the merge.
+The test of the short spec failed before and passes now, unless it says "no test"; the full suite green, light review with no open Critical or Required finding, the task closed or waiting for the merge.

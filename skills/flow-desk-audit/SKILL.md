@@ -19,7 +19,7 @@ Use before development, at a handover or for tech-debt planning. Reviewing a cha
    - `security-and-hardening`: audit of the code and its dependencies.
    - `performance-optimization`: bottlenecks and anti-patterns.
    - Web UI only: `accessibility-engineering` (WCAG 2.2 AA), `frontend-ui-engineering`, and measured web performance through `browser-testing-with-devtools`.
-4. `constraint-driven-development`: measure coverage, dependency vulnerabilities and other metrics and hold them as the bar.
+4. `constraint-driven-development`: measure dependency vulnerabilities and other metrics and hold them as the bar.
 5. One report, findings by severity. Gate 1: the user chooses which findings to fix; nothing is changed before the answer.
 6. Chosen debt: agree anew by `../flow/START.md` on the flow for it. One result goes to its code flow, several to `flow-desk-decompose`.
 

@@ -91,6 +91,10 @@ You DO NOT refactor or rewrite code — you report findings only.
 - **Deep optional chaining without fallback**: `a?.b?.c?.d` with no default — add `?? fallback`
 - **Inconsistent naming**: camelCase for variables/functions, PascalCase for types/classes/components
 
+## Tests
+
+With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
+
 ## Diagnostic Commands
 
 ```bash

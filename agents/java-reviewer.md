@@ -135,7 +135,7 @@ If you find a critical security issue, report it as a Critical finding and conti
   - **[SPRING]**: Service tests must use `@ExtendWith(MockitoExtension.class)`
   - **[QUARKUS]**: `@InjectMock` misuse — reserve for CDI integration tests, use plain Mockito for unit tests
 - **[QUARKUS] Missing `@QuarkusTestResource`**: Integration tests requiring external services should use Dev Services or `@QuarkusTestResource` with Testcontainers
-- **`Thread.sleep()` in tests**: Use `Awaitility` for async assertions
+- **Real time in tests**: no `Thread.sleep()` or polling waits; a rule that depends on time takes a `Clock` parameter that production code passes too, and its test passes a fixed one
 - **Weak test names**: `testFindUser` gives no information — use `should_return_404_when_user_not_found`
 
 ### Optional -- Workflow and State Machine (payment / event-driven code)
@@ -150,6 +150,10 @@ If you find a critical security issue, report it as a Critical finding and conti
   - **[QUARKUS]**: SmallRye Reactive Messaging `@Incoming` dead-letter or `nack` strategy
 
 ---
+
+## Tests
+
+With a test list in the brief, compare the tests with it both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
 
 ## Diagnostic Commands
 

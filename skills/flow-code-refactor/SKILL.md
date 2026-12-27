@@ -13,10 +13,10 @@ Use when a module has grown or abstractions leak. Slow code is `flow-code-optimi
 ## Steps
 
 1. Start agreement: read and follow `../flow/START.md`.
-2. Tests on the module's current inputs and outputs: confirm the seams with the user in the main session, then `tdd` (section Legacy code: characterise first) in a fresh subagent, given the confirmed seams.
+2. Tests of the rules of the module's current behaviour: show their list in the main session and get the user's approval, then `tdd` (section Legacy code: characterise first) in a fresh subagent, given the approved list.
 3. `improve-codebase-architecture` and `codebase-design`: target boundaries and interface.
 4. `grill-with-docs` (main session): only internals or the public interface too, how callers migrate. Decisions to ADRs through `domain-modeling`.
-5. `to-spec`; its Steps go along expand and contract: new structure beside the old, switch the calls in batches, remove the old. Gate 1: approval of the spec with its Steps, in a later turn.
+5. `to-spec`; the step 2 list goes into its Tests table, and its Steps go along expand and contract: new structure beside the old, switch the calls in batches, remove the old. Gate 1: approval of the spec with its Steps, in a later turn.
 6. `implement` in one fresh subagent with the tests green on every commit.
 7. `simplify-code`, then `review-code` full.
 8. Close the task: read and follow `../flow/CLOSE.md`.
