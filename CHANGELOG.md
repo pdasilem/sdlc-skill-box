@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-29
+
+- `implement` reads the plan elements and flows of the spec one by one with `likec4_read_part`, and with `likec4_read` only when Atlas has no such tool.
+
 ## 0.2.0 - 2026-12-27
 
 One request is one task with one spec, and every flow starts with an agreement.

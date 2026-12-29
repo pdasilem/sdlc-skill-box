@@ -18,7 +18,7 @@ The tracker and triage label vocabulary come from the project pointers (`CLAUDE.
 2. Check that the task has the ready-for-agent role and an approved spec of its own: in its body, or the agent brief `triage` wrote on it. When either is missing, do not start and say so. The spec of another task does not count.
 3. Read the spec and the linked ADRs as the primary context. Check the blocking links and warn the user if any blocker is still open.
 4. Mark the task in progress exactly as the tracker document says; its role stays as it is. The first task of an epic taken into work puts the epic in progress too.
-5. If the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Start for the task. Then read only the plan elements, links and flows the spec lists (`likec4_read` of the service plan) and treat them as the target design. If the code has to differ from them, stop and ask the user.
+5. If the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Start for the task. Then read only the plan elements, links and flows the spec lists (`likec4_read_part` of the service plan for each element and flow, their links come with them; `likec4_read` when there is no such tool) and treat them as the target design. If the code has to differ from them, stop and ask the user.
 6. Note the commit you start from: it is the fixed point for the review. When you continue interrupted work, it is the commit before the first one of the task.
 
 ## Build

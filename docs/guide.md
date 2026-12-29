@@ -1029,7 +1029,7 @@ flowchart LR
 | Planning | `grill-with-docs` | For each resolved decision that adds, changes or removes a service, component, neighbour, link or flow: `architecture-plan` Design, so the plan shows the design before the spec |
 | Planning | `to-spec` | Runs Design for every decision the plan does not show yet; the spec template has a Plan diagram line with the element, link and flow ids added, changed or removed |
 | Planning | `to-spec` | After you approve the spec: `architecture-plan` Tie to tickets writes the key of the task into the plan items the spec lists |
-| Implementation | `implement` | Start: `#planned` becomes `#building`. Reads only the plan elements, links and flows the spec lists (`likec4_read`) and treats them as the target design; if the code has to differ, it stops and asks you |
+| Implementation | `implement` | Start: `#planned` becomes `#building`. Reads only the plan elements, links and flows the spec lists (`likec4_read_part`, or `likec4_read` without it) and treats them as the target design; if the code has to differ, it stops and asks you |
 | Review | `review-code` light | The architecture axis gets the plan ids the spec lists and reports the plan elements the diff contradicts or leaves undone |
 | Review | `review-code` full | The architecture reviewer runs Reconcile, report only, for every service the diff touches and reports each difference between plan and fact with the element id and the task key |
 | Release | `launch-check` | Reconcile, report only; every difference is a finding and a `#drift` left without a task is a blocker |
