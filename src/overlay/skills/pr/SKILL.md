@@ -9,9 +9,11 @@ When the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Git workfl
 
 **Title:** short, imperative, standalone. "Delete the FizzBuzz RPC" not "Deleting the FizzBuzz RPC." Must be informative enough that someone searching history can understand the change without reading the diff.
 
-**Body:** what is changing and why. Include context, decisions, and reasoning not visible in the code itself. Link to bug numbers or design docs where relevant. Acknowledge approach shortcomings when they exist.
+**Body:** what is changing and why, in this order:
 
-Open with one sentence that says what the change brings. Then a list, one point per change: what is added, changed or removed, as whoever uses the code or the product sees it. A step that cannot be undone, such as a destructive migration, is a point of the list.
+1. One sentence: what the change brings and why.
+2. A list, one point per change: what is added, changed or removed, as whoever uses the code or the product sees it. A point carries its own context, decision or reasoning when the code does not show it. A step that cannot be undone, such as a destructive migration, is a point too.
+3. Only when there are any: approach shortcomings, links to bug numbers or design docs.
 
 Use the user's domain language from `GLOSSARY.md` (in an Atlas vault: the `GLOSSARY` note).
 

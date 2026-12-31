@@ -126,7 +126,7 @@ Code-flow меняют код, desk-flow дают знания, решения �
 |---|---|
 | [`review-code`](skills/review-code/SKILL.md) | Одно ревью на задачу, свежий ревьюер на каждую ось и язык, меньший набор для мелкой правки, режим только отчёта |
 | [`launch-check`](skills/launch-check/SKILL.md) | Параллельные ревьюеры или запись о ревью задачи, чек-лист безопасности, go или no-go и план отката |
-| [`pr`](skills/pr/SKILL.md) | Пишет описание pull request |
+| [`pr`](skills/pr/SKILL.md) | Пишет заголовок и описание pull request: что вносит изменение и почему |
 | [`retro`](skills/retro/SKILL.md) | Ретроспектива сессии для окружения агента |
 
 </details>

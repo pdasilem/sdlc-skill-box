@@ -126,7 +126,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 |---|---|
 | [`review-code`](skills/review-code/SKILL.md) | One review per task, a fresh reviewer per axis and language, a smaller set for a small change, a report-only mode without fixes |
 | [`launch-check`](skills/launch-check/SKILL.md) | Parallel reviewers or the review record of the task, the security checklist, go or no-go and a rollback plan |
-| [`pr`](skills/pr/SKILL.md) | Writes a pull request body |
+| [`pr`](skills/pr/SKILL.md) | Writes the title and body of a pull request: what the change brings and why |
 | [`retro`](skills/retro/SKILL.md) | Retrospective of a session for the agent environment |
 
 </details>
