@@ -52,7 +52,7 @@ When the diff has `.sql` files or migrations, paste this section into the brief 
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.); `implement` passes it. If nobody specified one, ask for it.
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.); `implement` passes it. For a task it is the commit before the first one of the task. If neither gives one, ask for it.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
@@ -107,7 +107,7 @@ The five axes:
 - **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding. Compare the tests with the test list both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
 - **Security**: core checks on the diff: secrets in code or logs, input validated at boundaries, injection, output encoding, authentication and authorization where needed, external data treated as untrusted, new dependencies.
 - **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids the spec lists and report the plan elements the diff contradicts or leaves undone. In the small set these ids go to the spec reviewer.
-- **Simplicity**: the Opportunities, Balance, Rationalizations and Red flags sections of `../simplify-code/SKILL.md`, pasted in full (the reviewer has no other access to it). Report every place in the code this change adds or edits that can be simpler with exactly the same behavior: quote the hunk and show the simpler form. Required when the gain is clear and the behavior provably stays the same, Optional when it is a matter of taste.
+- **Simplicity**: the body of `../simplify-code/SKILL.md` pasted in full as the criteria (the reviewer has no other access to it, and changes nothing itself). Report every place in the code this change adds or edits that can be simpler with exactly the same behavior: quote the hunk and show the simpler form. Required when the gain is clear and the behavior provably stays the same, Optional when it is a matter of taste; this rule takes precedence over the severity examples of the persona.
 
 **Full set.** Spawn in parallel, in the foreground:
 
@@ -132,10 +132,10 @@ Within a report, order findings by leverage: correctness and security first, the
 
 Severities: **Critical** blocks (security hole, data loss, broken functionality); **Required** must be addressed before merge; **Optional** is worth considering; **Nit** is minor and may be ignored.
 
-In report-only mode skip this step and the next and return the aggregated report. Otherwise fix the Critical and Required findings in this session, commit the fixes on top and run the tests, the typecheck and the build. The fixes get no second review. A listed rule with no test gets its test here: the user has approved it. Add no other test and delete no test without the user's answer. A test added by the change that is not on the list: show it to the user and remove it only on the user's word. A rule the list misses goes to the user as a question, and its test waits for the answer. A Critical or Required finding you cannot fix or disagree with goes to the user; it stays open until it is fixed or the user accepts it. Optional and Nit are reported and left to the user.
+In report-only mode skip this step and the next and return the aggregated report. Otherwise fix the Critical and Required findings in this session, commit the fixes on top and run the tests, the typecheck and the build. The fixes get no second review. A listed rule with no test gets its test here: the user has approved it. Any other test is added or deleted only on the user's answer: show the user each added test that is not on the list, and ask about each rule the list misses. A Critical or Required finding you cannot fix or disagree with goes to the user; it stays open until it is fixed or the user accepts it. Optional and Nit are reported and left to the user.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
 
 ### 7. Record
 
-When the work has a task, append the review record to its comments, as the tracker document says: the fixed point, the last commit covered (the last fix commit when there were fixes), the set that ran, the number of findings per axis by severity, and for every Critical and Required finding whether it was fixed, accepted by the user or is still open.
+When the work has a task, append the review record to its comments, as the tracker document says: for every repository of the change the fixed point and the last commit covered (the last fix commit when there were fixes), the set that ran, the number of findings per axis by severity, and for every Critical and Required finding its axis, `file:line`, one line of what is wrong, and whether it was fixed, accepted by the user or is still open.

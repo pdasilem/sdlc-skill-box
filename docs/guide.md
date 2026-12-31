@@ -543,7 +543,7 @@ flowchart TD
 
 **With Atlas diagrams:** Without fact diagrams, service-diagram draws them from the code (and creates the plan as their copy) so the next flow starts with a fact.
 
-**Done when:** The quality bar is written down, the invariants are ADRs, the approved rules of the area to change have green characterisation tests, the next flow is named, and the task is closed or waits for the merge.
+**Done when:** The quality bar is written down, the invariants are ADRs, the approved rules of the area to change have green characterisation tests, the review has no open Critical or Required finding, the next flow is named, and the task is closed or waits for the merge.
 
 
 ### `flow-code-refactor` (code flow, changes code)
@@ -670,7 +670,7 @@ flowchart TD
 |---|---|---|---|
 | 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. Not repeated when another flow calls this one. | main session |
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
-| 2 | `review-code` | Read the review record of the task. No record: review since the branch point. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
+| 2 | `review-code` | Read the review record of the task. No record: review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
 | 3 | `launch-check` | Given the review record: its checklist and the go or no-go decision with a rollback plan. | main session |
 | | **Stop** | Gate 1: you answer go or no-go | you |
 | 4 | `pr` | The pull request body with the smallest visual, before and after evidence, reversibility. Push it and open it only as far as the Git workflow block or your git answer allows. | a subagent writes the body; push and open in the main session |
@@ -1063,7 +1063,7 @@ Rules for both sets: severities are Critical, Required, Optional and Nit; every 
 
 **Why it saves tokens.** A task is reviewed once. A small change gets three reviewers, language reviewers see only their own files, and the release reviews only what no review has covered.
 
-**`launch-check`.** A separate gate before production, where every reviewer gets the test list and `test-engineer` checks the tests against it both ways: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a review record of the task and no commits after the last one it names, it takes the findings of the record and starts no reviewer; after later commits it runs the fan-out for those commits only. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only for a small change, by the table above.
+**`launch-check`.** A separate gate before production, where every reviewer gets the test list and `test-engineer` checks the tests against it both ways: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a review record of the task and no commits after the last one it names, it starts no reviewer: only the open findings of the record count, accepted ones are listed as acknowledged risks. After later commits `review-code` runs over those commits first. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only for a small change, by the table above.
 
 ## 7. Install and update
 

@@ -8,7 +8,7 @@ Decide whether the current change can go to production. Reviewers run in paralle
 
 ## Phase A: Parallel fan-out
 
-Reuse mode: when the task has a review record of `review-code` (in its comments, passed by the flow, or in the conversation) and no commits after the last one it names, spawn no reviewer at all: take the findings of the record and go to Phase B. When commits came after it, run the fan-out below for those commits only. With no record, run the full fan-out below.
+Reuse mode: when the task has a review record of `review-code` (in its comments, passed by the flow, or in the conversation) and no commits after the last one it names, spawn no reviewer at all and go to Phase B with the record: only its open findings count, the ones the user accepted go under acknowledged risks, and the fixed ones are left out. When commits came after it, first run `review-code` over those commits only, which extends the record. With no record, run the full fan-out below.
 
 Spawn the reviewers concurrently. Issue every Agent call in one assistant turn so they run in parallel; sequential calls defeat the purpose. Each gets the diff of the change (staged changes or the commits since the fixed point the user names), the test list (the spec's and any the user approved in chat, together) and, when there are any, the other repositories of the change with their fixed points, and returns only its report. Each brief ends with: "Label every finding Critical, Required, Optional or Nit." Subagents do not spawn other subagents.
 

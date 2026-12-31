@@ -8,7 +8,7 @@ Implement one task by the approved spec in its body, in this session: it holds t
 
 ## Subagents
 
-A single step may go to a fresh subagent when it is scoped tightly enough to run with the user away from the keyboard, no steering. Only its code goes there: taking the task, the ticks, the review and everything in Finish stay in this session. The subagent works by the Build section below for that one step. When it reports, read its diff and run the check of the step yourself before you tick it.
+A single step may go to a fresh subagent when it is scoped tightly enough to run with the user away from the keyboard, no steering. Only its code goes there: taking the task, the ticks, the review and everything in Finish stay in this session. Its brief names the path of this file: the subagent follows the Build section for that one step, without the tick and without the full test suite. When it reports, read its diff and run the check of the step yourself before you tick it.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 

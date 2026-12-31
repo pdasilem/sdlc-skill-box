@@ -13,7 +13,7 @@ Use when implementation is done. Work still in progress belongs to its own flow;
 ## Steps
 
 1. Start agreement: read and follow `../flow/START.md`.
-2. Read the review record of the task, in its comments or in this session. It covers every commit up to the last one it names, the fixes of its findings included. No record: `review-code` since the branch point. Commits after the recorded one: `review-code` over those commits only. Otherwise no review runs.
+2. Read the review record of the task, in its comments or in this session. It covers every commit up to the last one it names, the fixes of its findings included. No record: `review-code` since the commit before the first one of the task. Commits after the recorded one: `review-code` over those commits only. Otherwise no review runs.
 3. `launch-check`, given the review record: its checklist and the go or no-go decision with a rollback plan. Gate 1: the user answers go or no-go.
 4. `pr`: the pull request body with the smallest visual of the change, before and after evidence, reversibility. Push it and open it only as far as the `### Git workflow` block or the user's git answer allows. Gate 2: the user reviews the body; merging is the user's.
 5. Tag the release in the format the `Tags:` line of the `### Git workflow` block or the user's git answer gives, only when the block or the user says to tag.
