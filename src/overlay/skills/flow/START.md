@@ -29,7 +29,7 @@ The type or the size turns out different during the work: stop and agree anew.
 They hold in every flow.
 
 - How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Main session: interviews, specs, approvals, code and documents. Fresh subagents: reviews, checks and research, and the code of a single step when `implement` allows it. Without subagents, run the same steps in order in the main session.
+- Main session: interviews, specs, approvals, code and documents. Fresh subagents: reviews, checks and research, `simplify-code`, and the code of a single step when `implement` allows it. Without subagents, run the same steps in order in the main session.
 - Stop at every gate and wait for an explicit answer; silence is not approval.
 - Git: when the agent file has no `### Git workflow` block and the user has not been asked yet, ask once, before the first git action, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent that commits.
 - The tracker lifecycle belongs to `implement` (take the task, check blockers) and `CLOSE.md` in this directory (close it); a flow without `implement` names the step that takes the task.

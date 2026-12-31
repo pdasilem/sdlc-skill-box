@@ -8,7 +8,7 @@ Implement one task by the approved spec in its body, in this session: it holds t
 
 ## Subagents
 
-A single step may go to a fresh subagent when it is scoped tightly enough to run with the user away from the keyboard, no steering. Only its code goes there: taking the task, the ticks, the review and everything in Finish stay in this session. Its brief names the path of this file: the subagent follows the Build section for that one step, without the tick and without the full test suite. When it reports, read its diff and run the check of the step yourself before you tick it.
+A single step may go to a fresh subagent when it is scoped tightly enough to run with the user away from the keyboard, no steering. Only its code goes there: taking the task, the ticks and Finish stay in this session, except the simplification, which runs in a subagent of its own. Its brief names the path of this file: the subagent follows the Build section for that one step, without the tick and without the full test suite. When it reports, read its diff and run the check of the step yourself before you tick it.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
@@ -46,7 +46,7 @@ Git follows the `### Git workflow` block in the agent file over this skill's def
 ## Finish
 
 1. Remove the imports, variables and functions your change made unused; leave dead code that was there before unless the user asks. Commit your work to the current branch.
-2. Simplify, in every task whatever its size: read `../simplify-code/SKILL.md` and follow it over all commits made since the fixed point, in its full form unless the calling flow asks for the short one. When its commit is already among them, do not run it again. Run the tests, commit the result on its own, and keep the list of what was simplified and what was skipped for the report of the review.
+2. Simplify, in every task whatever its size: run `../simplify-code/SKILL.md` over all commits made since the fixed point, in one fresh subagent as its section Where it runs says, in the full form unless the calling flow asks for the short one. When its commit is already among them, do not run it again. Keep its list of what was simplified and what was skipped for the report of the review.
 3. Call the Skill tool with "review-code" over all commits made since the fixed point. It is the one review of the task: no step gets its own. Start it without waiting for the user. It ends with its report, and the task goes on only after the user decided on the open findings.
 4. Before reporting done, run the verification commands (tests, typecheck, compile) in this same turn and read their exit codes. A subagent saying it succeeded is not proof: check its diff and rerun the tests.
 5. Report what was done and the "noticed but not touching" list. Do not close the task: it is closed after the merge, by `../flow/CLOSE.md`.
