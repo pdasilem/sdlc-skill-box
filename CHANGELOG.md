@@ -5,7 +5,7 @@
 The main session writes the code, and every task gets one review.
 
 - `implement` runs in the main session. A single step may go to a fresh subagent when it is tightly scoped, its code only; the brief is made of pointers, not of a retelling. Before, one subagent got the whole task.
-- One review per task, at the end of `implement`, simplification included. The light and full modes are gone: each axis (standards, spec, security, architecture, simplicity) and each language has its own reviewer; a small change gets standards, spec, security and simplicity.
+- One review per task, at the end of `implement`, simplification included. The light and full modes are gone: each axis (standards, spec, security, architecture, simplicity) and each language has its own reviewer; a small change, fewer than 50 lines written by hand and nothing sensitive, gets standards, spec, security and simplicity.
 - Critical and Required findings are fixed on top, then the tests and the build run; the fixes get no second review.
 - `review-code` writes a review record into the comments of the task. `flow-code-release` and `launch-check` read it and review only the commits it does not cover; with a record `launch-check` starts no reviewer.
 - The separate `simplify-code` step is removed from the flows; the skill stays for a call of its own.

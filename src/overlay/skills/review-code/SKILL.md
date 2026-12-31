@@ -12,7 +12,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 One review per task, over its whole diff, after the last step. Every axis has its own fresh subagent.
 
 - **Full set** (default): standards, spec, security, architecture, simplicity, and one reviewer per language in the diff.
-- **Small set**: standards, spec, security and simplicity. Only when all of these hold: the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment. Judge by the diff, not by the flow.
+- **Small set**: standards, spec, security and simplicity. Only when both hold: the diff has fewer than 50 changed lines written by hand, added and deleted together, and it does not touch authentication, payments, data access, dependencies or config and environment. Built and generated files and documentation do not count towards the lines, and the number of files does not matter. Judge by the diff, not by the flow.
 - **Report-only**: either set without steps 6 and 7; nothing is changed or committed, and the findings are returned.
 
 `implement` runs the review at its end, `flow-code-legacy` over its tests, `flow-code-release` only over commits no review has covered. `flow-desk-review` runs it report-only before its gate.

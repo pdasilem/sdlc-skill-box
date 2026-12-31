@@ -1056,7 +1056,7 @@ flowchart TD
 
 | | Small change | Any other change |
 |---|---|---|
-| When | All of these hold: two files or fewer, a diff under 50 lines, no authentication, payments, data access or config and environment | At least one of them does not hold |
+| When | Both hold: fewer than 50 changed lines written by hand (built and generated files and documentation do not count, nor does the number of files); no authentication, payments, data access, dependencies or config and environment | At least one of them does not hold |
 | Who runs | In parallel: standards, spec (skipped when there is no spec), `security-auditor`, simplicity | In parallel: standards, spec (skipped when there is no spec), `security-auditor`, architecture (with Atlas diagrams it runs Reconcile), simplicity, and one reviewer per language in the diff |
 | Plus | Your own floor-guard read of the diff: a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold | The same floor-guard read |
 | Report | Standards, Spec, Security, Simplicity | Standards, Spec, Security, Architecture, Simplicity and one heading per language |
