@@ -10,7 +10,7 @@
     "osmani": {
       "repo": "https://github.com/pdasilem/agent-skills.git",
       "ref": "atlas",
-      "sha": "f8f551e715e3d8fe8d0ea059f1ab36d0b18801dc",
+      "sha": "461006b00d3b223cebad24acf43376ca845dbc6d",
       "env": "SDLCSB_SRC_OSMANI"
     }
   },

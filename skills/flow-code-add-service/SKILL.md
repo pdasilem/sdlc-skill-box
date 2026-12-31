@@ -17,7 +17,8 @@ Use for a service that already exists as a repository. Building one from scratch
 3. Add it to the root agent file (`CLAUDE.md` or `AGENTS.md`) without overwriting any section: read the file, append the service's entry (path, purpose, build and test commands, entry points), show the diff. Gate 1: the user approves the diff before it is written.
 4. `research`: who the service talks to (events, endpoints), which configs and deploy values it reads, which services depend on it. With the Atlas tracker the note goes to `docs/research`.
 5. Optional, ask which: `grill-with-docs` over its logic (terms and ADRs through `domain-modeling`), `constraint-driven-development` for its quality bar.
-6. Close the task: read and follow `../flow/CLOSE.md`. With Atlas diagrams, the section below comes first.
+6. With Atlas diagrams, the section below. Then commit the changes and `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch.
+7. Close the task: read and follow `../flow/CLOSE.md`.
 
 ## With Atlas diagrams
 

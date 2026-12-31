@@ -127,7 +127,7 @@ The 15 flows and the router are in section 3, the agents are below the tables.
 
 | Skill | What it does | When |
 |---|---|---|
-| `review-code` | One review per task by fresh-context reviewers, one per axis (standards, spec, security, architecture, simplicity) and one per language; a small change gets standards, spec and simplicity. Critical and Required findings are fixed on top without a second review; a report-only mode changes nothing (section 6) | At the end of implement; called by the flows (section 6) |
+| `review-code` | One review per task by fresh-context reviewers, one per axis (standards, spec, security, architecture, simplicity) and one per language; a small change gets standards, spec, security and simplicity. Critical and Required findings are fixed on top without a second review; a report-only mode changes nothing (section 6) | At the end of implement; called by the flows (section 6) |
 | `launch-check` | Parallel code, security, test and language reviewers and the pre-launch checklist with the security checklist of security-and-hardening, merged into a go or no-go with a rollback plan; with a review record of the task it takes its findings and starts no reviewer (section 6) | Before production |
 | `pr` | Writes a pull request body: the smallest visual, before and after evidence, reversibility | When a pull request is written |
 | `retro` | Retrospective of a session: what to change in the agent environment (checks, standards, pointers) so the next run goes better | End of a session |
@@ -333,7 +333,7 @@ flowchart TD
   n7 --> n8
   n9{{"Gate 2"}}
   n8 --> n9
-  n10["Close the task after the merge"]
+  n10["pr. Close the task after the merge"]
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
@@ -354,7 +354,8 @@ flowchart TD
 | 7 | `architecture-plan` | Atlas only: Create copies the fact into plan/; the system plan gets the service too. | main session |
 | 8 | `service-diagram-check` | Atlas only: check the result. | main session |
 | | **Stop** | Gate 2 (Atlas): the links drawn from the research are confirmed | you |
-| 9 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
+| 9 | `pr` | Commit the changes, then the pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. | main session |
+| 10 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
 **Done when:** The service is in the agent file, the research note exists, with Atlas the fact and plan diagrams pass likec4_check, and the task is closed or waits for the merge.
 
@@ -893,7 +894,7 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 2: you read and accept the document"}}
   n5 --> n6
-  n7["Close the task after the merge"]
+  n7["pr. Close the task after the merge"]
   n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
@@ -910,7 +911,8 @@ flowchart TD
 | 4 | - | Check every parameter, endpoint, default and command against the code and configs in a fresh subagent; fix mismatches. | fresh subagent |
 | 5 | `domain-modeling` | New terms into the glossary, decisions into ADRs. | main session |
 | | **Stop** | Gate 2: you read and accept the document | you |
-| 6 | - | Close the task by `CLOSE.md` of the `flow` skill: a note in the vault once you accepted it, a file in a repository once it is merged. | main session |
+| 6 | `pr` | A document in a repository: commit it, then the pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. A vault note needs neither. | main session |
+| 7 | - | Close the task by `CLOSE.md` of the `flow` skill: a note in the vault once you accepted it, a file in a repository once it is merged. | main session |
 
 **With Atlas diagrams:** When the document describes structure, link to the fact diagram and run service-diagram-update if it is stale.
 
@@ -1055,13 +1057,13 @@ flowchart TD
 | | Small change | Any other change |
 |---|---|---|
 | When | All of these hold: two files or fewer, a diff under 50 lines, no authentication, payments, data access or config and environment | At least one of them does not hold |
-| Who runs | In parallel: standards, spec (skipped when there is no spec), simplicity | In parallel: standards, spec (skipped when there is no spec), `security-auditor`, architecture (with Atlas diagrams it runs Reconcile), simplicity, and one reviewer per language in the diff |
+| Who runs | In parallel: standards, spec (skipped when there is no spec), `security-auditor`, simplicity | In parallel: standards, spec (skipped when there is no spec), `security-auditor`, architecture (with Atlas diagrams it runs Reconcile), simplicity, and one reviewer per language in the diff |
 | Plus | Your own floor-guard read of the diff: a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold | The same floor-guard read |
-| Report | Standards, Spec, Simplicity | Standards, Spec, Security, Architecture, Simplicity and one heading per language |
+| Report | Standards, Spec, Security, Simplicity | Standards, Spec, Security, Architecture, Simplicity and one heading per language |
 
 Rules for both sets: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Critical and Required findings are fixed in the main session and committed on top, then the tests, the typecheck and the build run; the fixes get no second review. A finding that cannot be fixed or is disputed goes to you and stays open until you accept it. The result is written into the comments of the task as the review record. Report-only skips the fixes and the record. The simplicity axis looks for simpler forms of the changed code with exactly the same behaviour. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it. With a test list, the reviewers check the tests against it both ways: a listed rule with no test in any repository of the change and a test added by the change that is not on the list are Required, and a rule the list misses is a question to you. The fixes include the test of a listed rule that has none; without your answer no other test is added and none is deleted. A test added by the change that is not on the list is shown to you and removed only on your word.
 
-**Why it saves tokens.** A task is reviewed once. A small change gets three reviewers, language reviewers see only their own files, and the release reviews only what no review has covered.
+**Why it saves tokens.** A task is reviewed once. A small change gets four reviewers, language reviewers see only their own files, and the release reviews only what no review has covered.
 
 **`launch-check`.** A separate gate before production, where every reviewer gets the test list and `test-engineer` checks the tests against it both ways: in one turn it starts `code-reviewer`, `security-auditor`, `test-engineer` and one reviewer per language in the diff in parallel; the main session merges the reports (code quality, security, performance from the code-reviewer axis or the language reviewers, accessibility, infrastructure, documentation, and with Atlas diagrams the Reconcile result) and walks the pre-launch checklist, including every item of the `security-and-hardening` security checklist that applies to the change, into a go or no-go. Reuse mode: with a review record of the task and no commits after the last one it names, it starts no reviewer: only the open findings of the record count, accepted ones are listed as acknowledged risks. After later commits `review-code` runs over those commits first. A rollback plan is mandatory before any go, and a Critical finding makes the default verdict no-go unless you accept the risk. The fan-out is skipped only for a small change, by the table above.
 

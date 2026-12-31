@@ -57,7 +57,7 @@ Multiple personas operate on the same input concurrently, each producing an inde
                         language in the diff
 ```
 
-With a full review report of the same change and no later commits, `/launch-check` runs only `test-engineer` and takes the other findings from that report.
+With a review record of the same change and no later commits, `/launch-check` starts no reviewer and takes the open findings from that record.
 
 **Use when:**
 - The sub-tasks are genuinely independent (no shared mutable state, no ordering dependency)
@@ -65,7 +65,7 @@ With a full review report of the same change and no later commits, `/launch-chec
 - The merge step is small enough to stay in the main context
 - Wall-clock latency matters
 
-**Examples in this repo:** `/launch-check`; `/review-code` in full mode (parallel axis reviewers plus one reviewer per language).
+**Examples in this repo:** `/launch-check`; `/review-code` (parallel axis reviewers plus one reviewer per language).
 
 **Cost:** N parallel sub-agent contexts + one merge turn. Higher than direct invocation, but faster wall-clock and produces better reports because each sub-agent stays focused on its single perspective.
 

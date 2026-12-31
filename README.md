@@ -47,7 +47,7 @@ flowchart LR
   M --> R["one review: a reviewer per axis"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
 ```
 
-One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets one review after the last step, simplification included: a fresh reviewer for each axis and each language, three for a small change. Before a release comes a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
+One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets one review after the last step, simplification included: a fresh reviewer for each axis and each language, four for a small change. Before a release comes a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
 
 ## Flows
 

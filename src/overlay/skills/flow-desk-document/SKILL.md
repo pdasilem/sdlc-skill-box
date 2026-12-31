@@ -19,7 +19,8 @@ Use for a module, algorithm, API or deployment. Recording a single decision is a
 5. Check every parameter, endpoint, default and command against the code and configs in a fresh subagent; fix mismatches.
 6. `domain-modeling`: new terms into the glossary, decisions into ADRs.
 7. Gate 2: the user reads and accepts the document.
-8. Close the task: read and follow `../flow/CLOSE.md`.
+8. A document in a repository: commit it, then `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch. A document in the vault needs neither.
+9. Close the task: read and follow `../flow/CLOSE.md`.
 
 ## With Atlas diagrams
 

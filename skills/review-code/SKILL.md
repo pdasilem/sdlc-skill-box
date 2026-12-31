@@ -12,7 +12,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 One review per task, over its whole diff, after the last step. Every axis has its own fresh subagent.
 
 - **Full set** (default): standards, spec, security, architecture, simplicity, and one reviewer per language in the diff.
-- **Small set**: standards, spec and simplicity. Only when all of these hold: the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment. Judge by the diff, not by the flow.
+- **Small set**: standards, spec, security and simplicity. Only when all of these hold: the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment. Judge by the diff, not by the flow.
 - **Report-only**: either set without steps 6 and 7; nothing is changed or committed, and the findings are returned.
 
 `implement` runs the review at its end, `flow-code-legacy` over its tests, `flow-code-release` only over commits no review has covered. `flow-desk-review` runs it report-only before its gate.
@@ -118,7 +118,7 @@ The five axes:
 - a simplicity reviewer (code-reviewer persona) with the Simplicity brief;
 - one language reviewer per language in the diff, given only its own files, with the language-specific correctness, idiom and performance brief.
 
-**Small set.** Spawn in parallel, in the foreground, the standards, spec and simplicity reviewers with the same briefs.
+**Small set.** Spawn in parallel, in the foreground, the standards, spec, security and simplicity reviewers with the same briefs.
 
 With either set read the diff yourself for the floor-guard moves listed in the `tdd` skill (a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold) and add any hit as a finding.
 
