@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "sources": {
     "pocock": {
       "repo": "https://github.com/pdasilem/skills.git",
@@ -10,7 +10,7 @@
     "osmani": {
       "repo": "https://github.com/pdasilem/agent-skills.git",
       "ref": "atlas",
-      "sha": "461006b00d3b223cebad24acf43376ca845dbc6d",
+      "sha": "ac2f9574d8d262a4482941a623f10accc48b22a6",
       "env": "SDLCSB_SRC_OSMANI"
     }
   },

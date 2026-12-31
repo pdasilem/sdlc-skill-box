@@ -18,7 +18,7 @@ Use for performance, memory, SQL, web performance, or removing branches and sett
    - **Simplification** (behaviour or API): `grill-with-docs` over which branches and settings to remove.
 3. Record the baseline and the target metric. Gate 1: the user approves the target.
 4. Many changes: `to-spec` with the target metrics. A local change: `to-spec`, short spec. Gate 2: spec approval, in a later turn than the draft.
-5. `implement`: the code step by step, then the one review of the task. It reports before and after numbers.
+5. `implement`: the code step by step, then `simplify`, then the one review of the task. The review ends with its full report: stop until the user decides on the open findings. It reports before and after numbers.
 6. `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch.
 7. Close the task: read and follow `../flow/CLOSE.md`.
 

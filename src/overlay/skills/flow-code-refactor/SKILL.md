@@ -17,7 +17,7 @@ Use when a module has grown or abstractions leak. Slow code is `flow-code-optimi
 3. `improve-codebase-architecture` and `codebase-design`: target boundaries and interface.
 4. `grill-with-docs` (main session): only internals or the public interface too, how callers migrate. Decisions to ADRs through `domain-modeling`.
 5. `to-spec`; the step 2 list goes into its Tests table. Its first Step writes the tests of that list and gets them green on the current code; the others go along expand and contract: new structure beside the old, switch the calls in batches, remove the old. Gate 1: approval of the spec with its Steps, in a later turn.
-6. `implement`: the code step by step, then the one review of the task. The tests are green on every commit.
+6. `implement`: the code step by step, then `simplify`, then the one review of the task. The review ends with its full report: stop until the user decides on the open findings. The tests are green on every commit.
 7. `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch.
 8. Close the task: read and follow `../flow/CLOSE.md`.
 

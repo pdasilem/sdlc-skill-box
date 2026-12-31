@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 - 2026-12-31
+
+- `simplify` is a step again, in every task after the last step of the code and before the review: the `simplify` skill of the harness, or `simplify-code` where there is none. It applies its changes itself. The simplicity axis of `review-code` is gone.
+- `review-code` still fixes Critical and Required findings by itself, then shows every finding of every reviewer and every question, and stops until the user decides on what is open.
+- The start agreement names every point where the flow stops and waits for the user, the decision on the review findings included.
+- Building means compiling: a package, a bundle or an installer is made only when the user asks for it or after every step of the flow, and earlier only when the check of a step needs it.
+
 ## 0.3.0 - 2026-12-31
 
 The main session writes the code, and every task gets one review.

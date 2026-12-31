@@ -37,6 +37,8 @@ Touch only what the task needs. Don't clean up adjacent code, refactor files you
 
 Call the Skill tool with "tdd" before the first test: tests come only from the approved test list, each written before the code of its rule. If the Skill tool refuses a skill, read `../<name>/SKILL.md` and follow it.
 
+Building means compiling. Make a package, a bundle, an installer or any other release artifact only when the user asks for it or after every step of the flow is done; earlier only when the check of a step cannot run without it.
+
 Work in small increments within a step: implement the smallest complete piece, run the targeted tests and the typecheck, commit it to the current branch, then take the next piece. Each commit leaves the project building with the existing tests green; one logical change per commit. Run single test files regularly and the full test suite once at the end.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
@@ -44,6 +46,7 @@ Git follows the `### Git workflow` block in the agent file over this skill's def
 ## Finish
 
 1. Remove the imports, variables and functions your change made unused; leave dead code that was there before unless the user asks. Commit your work to the current branch.
-2. After the last step, call the Skill tool with "review-code" over all commits made since the fixed point. It is the one review of the task, simplification included: no step gets its own. Start it without waiting for the user, and do not report the code as written or the task as done before its fixes are in.
-3. Before reporting done, run the verification commands (tests, typecheck, build) in this same turn and read their exit codes. A subagent saying it succeeded is not proof: check its diff and rerun the tests.
-4. Report what was done and the "noticed but not touching" list. Do not close the task: it is closed after the merge, by `../flow/CLOSE.md`.
+2. Simplify, in every task whatever its size: call the Skill tool with "simplify", the target being all commits made since the fixed point. It applies its fixes itself. When the harness has no such skill, read `../simplify-code/SKILL.md` and follow it over the same commits. Run the tests, commit the result on its own, and keep the list of what was simplified and what was skipped for the report of the review.
+3. Call the Skill tool with "review-code" over all commits made since the fixed point. It is the one review of the task: no step gets its own. Start it without waiting for the user. It ends with its report, and the task goes on only after the user decided on the open findings.
+4. Before reporting done, run the verification commands (tests, typecheck, compile) in this same turn and read their exit codes. A subagent saying it succeeded is not proof: check its diff and rerun the tests.
+5. Report what was done and the "noticed but not touching" list. Do not close the task: it is closed after the merge, by `../flow/CLOSE.md`.

@@ -16,7 +16,7 @@ Use for one task of the port; the whole port is split by `flow-desk-decompose` f
 2. Work from the workspace root where the old service, the new repository and the shared configs are visible.
 3. `grill-with-docs` (main session): hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions to ADRs through `domain-modeling`.
 4. `to-spec`: API and broker contracts, error formats, data compatibility. Gate 1: approval of the spec with its Steps, in a later turn.
-5. `implement`: the code step by step, then the one review of the task. Before the review it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite.
+5. `implement`: the code step by step, then `simplify`, then the one review of the task. The review ends with its full report: stop until the user decides on the open findings. Before `simplify` it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite.
 6. A task that switches traffic or retires the old API: `deprecation-and-migration`. Gate 2: the user decides the traffic switch and the retirement date.
 7. `flow-code-release`: launch check (go or no-go, with the rollback plan), pull request, tag, retro, closing the task.
 

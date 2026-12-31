@@ -44,10 +44,10 @@ flowchart LR
   S["/sdlcsb-setup"] --> F["/flow task"]
   F --> G0{{"you approve the flow and its steps"}} --> I["interview and spec with its steps"] --> G1{{"you approve the spec"}}
   G1 --> M["implementation in the main session"]
-  M --> R["one review: a reviewer per axis"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
+  M --> Y["simplify"] --> R["one review: a reviewer per axis"] --> G4{{"you decide on the open findings"}} --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
 ```
 
-One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets one review after the last step, simplification included: a fresh reviewer for each axis and each language, four for a small change. Before a release comes a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
+One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. After the last step every task is simplified and gets one review: a fresh reviewer for each axis and each language, three for a small change. You get every finding and decide on the open ones. Before a release comes a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
 
 ## Flows
 
