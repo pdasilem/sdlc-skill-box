@@ -146,4 +146,4 @@ You do not decide what matters: drop nothing, and do not fold findings into a su
 
 ### 8. Record
 
-When the work has a task, append the review record to its comments, as the tracker document says: for every repository of the change the fixed point and the last commit covered (the last fix commit when there were fixes), the set that ran, the number of findings per axis by severity, and for every Critical and Required finding its axis, `file:line`, one line of what is wrong, and whether it was fixed, accepted by the user or is still open.
+When the work has a task, append the review record to its comments, as the tracker document says: for every repository of the change the fixed point and the last commit covered (the fixes of step 6 and the commits made on the user's decision in step 7 included), the set that ran, the number of findings per axis by severity, and for every Critical and Required finding its axis, `file:line`, one line of what is wrong, and whether it was fixed, accepted by the user or is still open.

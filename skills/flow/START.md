@@ -53,7 +53,7 @@ They hold in every flow.
 - Never propose to skip the review. Do not propose to skip the interview either: it is absent only when the work starts at the implementation.
 - Skip a step only when the user approved it here or said so later. The spec of another task does not prove that a step of this one is done.
 - Propose to start at the implementation only when the task has the role `ready-for-agent` and a spec of its own: in its body, or the agent brief `triage` wrote on it. Without both, the flow runs from its first step.
-- Every step of that spec is already ticked, or the spec has no steps and its change is already committed: with no review record in the comments of the task, propose to start at its review. With one, propose the step after the implementation, or `CLOSE.md` in this directory when the pull or merge request of the task already exists.
+- Every step of that spec is already ticked, or the spec has no steps and its change is already committed: with no review record in the comments of the task, propose to start at Finish of `implement`: simplify, then the review. With one, propose the step after the implementation, or `CLOSE.md` in this directory when the pull or merge request of the task already exists.
 
 ## Postponed question
 

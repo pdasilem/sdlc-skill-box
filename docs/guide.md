@@ -278,15 +278,17 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7["implement"]
+  n7["implement, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, tag, retro, closing the task"]
-  n7 --> n9
+  n7 --> r
+  r --> n9
   n10{{"Gates of flow-code-release: go or no-go, the pull request body"}}
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n6,n10 gate
+  class n0,n6,n10,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -379,15 +381,17 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7["implement"]
+  n7["implement, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, tag, retro, closing the task"]
-  n7 --> n9
+  n7 --> r
+  r --> n9
   n10{{"Gates of flow-code-release: go or no-go, the pull request body"}}
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n6,n10 gate
+  class n0,n6,n10,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -424,10 +428,12 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement + one-off comparison with the old service"]
+  n5["implement + one-off comparison with the old service, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6["deprecation-and-migration (traffic switch or retirement)"]
-  n5 --> n6
+  n5 --> r
+  r --> n6
   n7{{"Gate 2: you decide the traffic switch and the retirement date"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, tag, retro, closing the task"]
@@ -436,7 +442,7 @@ flowchart TD
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n4,n7,n10 gate
+  class n0,n4,n7,n10,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -473,15 +479,17 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the short spec, always, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement: fix with its listed test, then review-code"]
+  n5["implement: fix with its listed test, then simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6["pr, retro"]
-  n5 --> n6
+  n5 --> r
+  r --> n6
   n7["Close the task after the merge"]
   n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n4 gate
+  class n0,n4,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -517,15 +525,19 @@ flowchart TD
   n2 --> n3
   n4["grill-with-docs"]
   n3 --> n4
-  n5["Approve the rules, tdd characterisation, review-code, pr"]
+  n5["Approve the rules, tdd characterisation, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6{{"Gate 2: you choose what follows"}}
-  n5 --> n6
+  n5 --> r
+  p["pr"]
+  r --> p
+  p --> n6
   n7["Close the task after the merge"]
   n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n3,n6 gate
+  class n0,n3,n6,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -564,15 +576,17 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n4 --> n5
-  n6["implement"]
+  n6["implement, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n5 --> n6
   n7["pr"]
-  n6 --> n7
+  n6 --> r
+  r --> n7
   n8["Close the task after the merge"]
   n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n5 gate
+  class n0,n5,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -610,15 +624,17 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 2: spec approval, in a later turn than the draft"}}
   n4 --> n5
-  n6["implement"]
+  n6["implement, simplify, review-code"]
+  r{{"You decide on the open findings of the review"}}
   n5 --> n6
   n7["pr"]
-  n6 --> n7
+  n6 --> r
+  r --> n7
   n8["Close the task after the merge"]
   n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n3,n5 gate
+  class n0,n3,n5,r gate
 ```
 
 | # | Skill | What happens | Runs in |
@@ -671,7 +687,7 @@ flowchart TD
 |---|---|---|---|
 | 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. Not repeated when another flow calls this one. | main session |
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
-| 2 | `review-code` | Read the review record of the task. No record: review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
+| 2 | `review-code` | Read the review record of the task. No record: `simplify` and the review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
 | 3 | `launch-check` | Given the review record: its checklist and the go or no-go decision with a rollback plan. | main session |
 | | **Stop** | Gate 1: you answer go or no-go | you |
 | 4 | `pr` | The title and body of the pull request: what the change brings and why. Push it and open it only as far as the Git workflow block or your git answer allows. | main session |
@@ -820,11 +836,13 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: you decide which to fix; nothing is changed before the answer"}}
   n4 --> n5
-  n6["implement, then review-code over the fixes"]
+  n6["implement, then simplify, review-code over the fixes"]
   n5 --> n6
+  r{{"You decide on the open findings of the review"}}
+  n6 --> r
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n5 gate
+  class n0,n5,r gate
 ```
 
 | # | Skill | What happens | Runs in |

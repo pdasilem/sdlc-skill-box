@@ -278,15 +278,17 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: утверждение спецификации вместе с разделом Steps, в ходу позже черновика"}}
   n5 --> n6
-  n7["implement"]
+  n7["implement, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, тег, retro, закрытие задачи"]
-  n7 --> n9
+  n7 --> r
+  r --> n9
   n10{{"Gate flow-code-release: go или no-go, описание pull request"}}
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n6,n10 gate
+  class n0,n6,n10,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -379,15 +381,17 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: утверждение спецификации вместе с разделом Steps, в ходу позже черновика"}}
   n5 --> n6
-  n7["implement"]
+  n7["implement, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, тег, retro, закрытие задачи"]
-  n7 --> n9
+  n7 --> r
+  r --> n9
   n10{{"Gate flow-code-release: go или no-go, описание pull request"}}
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n6,n10 gate
+  class n0,n6,n10,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -424,10 +428,12 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: утверждение спецификации вместе с разделом Steps, в ходу позже черновика"}}
   n3 --> n4
-  n5["implement + разовое сравнение со старым сервисом"]
+  n5["implement + разовое сравнение со старым сервисом, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n4 --> n5
   n6["deprecation-and-migration (переключение или вывод)"]
-  n5 --> n6
+  n5 --> r
+  r --> n6
   n7{{"Gate 2: вы решаете переключение трафика и дату вывода"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, тег, retro, закрытие задачи"]
@@ -436,7 +442,7 @@ flowchart TD
   n9 --> n10
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n4,n7,n10 gate
+  class n0,n4,n7,n10,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -473,15 +479,17 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: утверждение короткой спецификации, всегда, в ходу позже черновика"}}
   n3 --> n4
-  n5["implement: фикс с тестом из списка, затем review-code"]
+  n5["implement: фикс с тестом из списка, затем simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n4 --> n5
   n6["pr, retro"]
-  n5 --> n6
+  n5 --> r
+  r --> n6
   n7["Закрыть задачу после слияния"]
   n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n4 gate
+  class n0,n4,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -517,15 +525,19 @@ flowchart TD
   n2 --> n3
   n4["grill-with-docs"]
   n3 --> n4
-  n5["Утвердить правила, характеризация tdd, review-code, pr"]
+  n5["Утвердить правила, характеризация tdd, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n4 --> n5
   n6{{"Gate 2: вы выбираете продолжение"}}
-  n5 --> n6
+  n5 --> r
+  p["pr"]
+  r --> p
+  p --> n6
   n7["Закрыть задачу после слияния"]
   n6 --> n7
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n3,n6 gate
+  class n0,n3,n6,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -564,15 +576,17 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: утверждение спецификации вместе с разделом Steps, в ходу позже черновика"}}
   n4 --> n5
-  n6["implement"]
+  n6["implement, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n5 --> n6
   n7["pr"]
-  n6 --> n7
+  n6 --> r
+  r --> n7
   n8["Закрыть задачу после слияния"]
   n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n5 gate
+  class n0,n5,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -610,15 +624,17 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 2: утверждение спецификации, в ходу позже черновика"}}
   n4 --> n5
-  n6["implement"]
+  n6["implement, simplify, review-code"]
+  r{{"Вы решаете по открытым замечаниям ревью"}}
   n5 --> n6
   n7["pr"]
-  n6 --> n7
+  n6 --> r
+  r --> n7
   n8["Закрыть задачу после слияния"]
   n7 --> n8
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n3,n5 gate
+  class n0,n3,n5,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
@@ -671,7 +687,7 @@ flowchart TD
 |---|---|---|---|
 | 1 | - | Согласование на старте по `START.md` скилла `flow`: тип и размер задачи, flow и его шаги, что предлагается пропустить. До вашего одобрения ничего не пишется. Не повторяется, если этот flow вызван другим. | основная сессия |
 | | **Стоп** | Согласование на старте: вы одобряете flow, его шаги и пропуски | вы |
-| 2 | `review-code` | Прочитать запись о ревью задачи. Записи нет: ревью от коммита перед первым коммитом задачи. После неё есть коммиты, кроме исправлений по её находкам: ревью только этих коммитов. Иначе ревью не запускается. | основная сессия, ревьюеры в свежих субагентах |
+| 2 | `review-code` | Прочитать запись о ревью задачи. Записи нет: `simplify` и ревью от коммита перед первым коммитом задачи. После неё есть коммиты, кроме исправлений по её находкам: ревью только этих коммитов. Иначе ревью не запускается. | основная сессия, ревьюеры в свежих субагентах |
 | 3 | `launch-check` | По записи о ревью: чек-лист и решение go или no-go с планом отката. | основная сессия |
 | | **Стоп** | Gate 1: вы отвечаете go или no-go | вы |
 | 4 | `pr` | Заголовок и описание pull request: что вносит изменение и почему. Пуш и открытие только в пределах того, что разрешают блок Git workflow или ваш ответ про git. | основная сессия |
@@ -820,11 +836,13 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: вы решаете, что исправлять; до ответа ничего не меняется"}}
   n4 --> n5
-  n6["implement, затем review-code по исправлениям"]
+  n6["implement, затем simplify, review-code по исправлениям"]
   n5 --> n6
+  r{{"Вы решаете по открытым замечаниям ревью"}}
+  n6 --> r
   classDef gate fill:#fde68a,stroke:#b45309,color:#000
   classDef atlas fill:#dbeafe,stroke:#1d4ed8,color:#000
-  class n0,n5 gate
+  class n0,n5,r gate
 ```
 
 | # | Скилл | Что происходит | Где идёт |
