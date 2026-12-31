@@ -19,7 +19,7 @@ Use for local edits. New behaviour is `flow-code-feature`; a slow feature is `fl
    - **Symptom known** (stack trace, wrong output): trace it to the cause.
    - **Small clear change**: state what changes.
 4. `to-spec`, short spec; the questions the diagnosis left open go to the user with the draft. Gate 1: the user approves it, in a later turn than the draft.
-5. `implement`: the test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit; then `simplify` and the one review of the task. The review ends with its full report: stop until the user decides on the open findings.
+5. `implement`: the test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit; then `simplify-code` in its short form and the one review of the task. The review ends with its full report: stop until the user decides on the open findings.
 6. `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch.
 7. `retro`: what would have prevented the bug.
 8. Close the task: read and follow `../flow/CLOSE.md`.

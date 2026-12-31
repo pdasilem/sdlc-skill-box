@@ -17,7 +17,7 @@ Use for a branch, a pull request or changes since a commit. The last checks befo
 3. `review-code`, report-only. Findings carry severity Critical, Required, Optional or Nit, each checked against callers and tests.
 4. Questions about module boundaries or the direction of dependencies: `improve-codebase-architecture`.
 5. Present the findings. Gate 1: the user decides which to fix; nothing is changed before the answer.
-6. Agreed fixes: show the test list for the approved findings as the `tdd` skill says and wait for the user's yes, then `implement`, given the approved list of findings as its spec and that test list; it ends with `simplify` and the one review of the fixes. The review ends with its full report: stop until the user decides on the open findings.
+6. Agreed fixes: show the test list for the approved findings as the `tdd` skill says and wait for the user's yes, then `implement`, given the approved list of findings as its spec and that test list; it ends with `simplify-code` and the one review of the fixes. The review ends with its full report: stop until the user decides on the open findings.
 
 ## With Atlas diagrams
 

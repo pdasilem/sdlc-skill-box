@@ -9,7 +9,7 @@ The first step of every flow, whether the router picked the flow or the user cal
    - the type of the task and its size (Size below);
    - the chosen flow and why;
    - the steps of that flow, in order;
-   - every point where the flow stops and waits for the user: each gate, and the decision on the open findings of the review;
+   - every point where the flow stops and waits for the user: each gate, every other approval a step asks for, such as a test list, and the decision on the open findings of the review;
    - the steps you propose to skip, each with the reason;
    - the key of the task, or the title of the new one and its epic when it belongs to one, or that the flow runs without a card (Card below).
 3. Stop and wait for explicit approval. Silence is not approval.

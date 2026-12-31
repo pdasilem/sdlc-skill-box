@@ -18,7 +18,7 @@ Use for new behaviour. A bug or small change is `flow-code-fix`; a rewrite in an
 4. `grill-with-docs` (main session) over code, configs and contracts: integration points, load, failure, migrations. Metrics or tracing involved: `observability-and-instrumentation`. The choice becomes an ADR through `domain-modeling`.
 5. A question that needs running code: `handoff`, `prototype`, `handoff` back.
 6. `to-spec` with a change matrix across repositories; its Steps go shared changes and contracts first, then service by service. Gate 1: approval of the spec with its Steps, in a later turn than the draft.
-7. `implement`: the code step by step, then `simplify`, then the one review of the task. The review ends with its full report: stop until the user decides on the open findings.
+7. `implement`: the code step by step, then `simplify-code`, then the one review of the task. The review ends with its full report: stop until the user decides on the open findings.
 8. `flow-code-release`: launch check (go or no-go, with the rollback plan), pull request, tag, retro, closing the task.
 
 ## With Atlas diagrams

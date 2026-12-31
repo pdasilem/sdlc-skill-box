@@ -46,7 +46,7 @@ Git follows the `### Git workflow` block in the agent file over this skill's def
 ## Finish
 
 1. Remove the imports, variables and functions your change made unused; leave dead code that was there before unless the user asks. Commit your work to the current branch.
-2. Simplify, in every task whatever its size: call the Skill tool with "simplify", the target being all commits made since the fixed point. It applies its fixes itself. When the harness has no such skill, read `../simplify-code/SKILL.md` and follow it over the same commits. When its commit is already among them, do not run it again. Run the tests, commit the result on its own, and keep the list of what was simplified and what was skipped for the report of the review.
+2. Simplify, in every task whatever its size: read `../simplify-code/SKILL.md` and follow it over all commits made since the fixed point, in its full form unless the calling flow asks for the short one. When its commit is already among them, do not run it again. Run the tests, commit the result on its own, and keep the list of what was simplified and what was skipped for the report of the review.
 3. Call the Skill tool with "review-code" over all commits made since the fixed point. It is the one review of the task: no step gets its own. Start it without waiting for the user. It ends with its report, and the task goes on only after the user decided on the open findings.
 4. Before reporting done, run the verification commands (tests, typecheck, compile) in this same turn and read their exit codes. A subagent saying it succeeded is not proof: check its diff and rerun the tests.
 5. Report what was done and the "noticed but not touching" list. Do not close the task: it is closed after the merge, by `../flow/CLOSE.md`.

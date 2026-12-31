@@ -119,9 +119,9 @@ The 15 flows and the router are in section 3, the agents are below the tables.
 
 | Skill | What it does | When |
 |---|---|---|
-| `implement` | One task by its approved spec: checks that the task has a spec of its own and the role ready-for-agent, takes it, goes through the Steps (step, check, commit, checkbox), continues interrupted work at the first step without a checkbox, then runs `simplify` and the one review of the task, and waits for your decision on the open findings; does not close the task | Runs in the main session; a single step may go to a subagent |
+| `implement` | One task by its approved spec: checks that the task has a spec of its own and the role ready-for-agent, takes it, goes through the Steps (step, check, commit, checkbox), continues interrupted work at the first step without a checkbox, then runs `simplify-code` and the one review of the task, and waits for your decision on the open findings; does not close the task | Runs in the main session; a single step may go to a subagent |
 | `tdd` | Red-green loop from the approved test list; what a rule is and what gets no test, good-test rules, the scenario table as a hint for forgotten rules, anti-patterns (no change detectors, source reading, framework tests, mock assertions or test-only production code), floor-guard moves, characterisation tests for legacy code from an approved list of current rules; for Rust, Java, Go and Kotlin a language reference read only for that language | Building test-first or fixing a bug with a reproducing test |
-| `simplify-code` | Simplifies recently changed code for clarity while preserving exact behavior, one change at a time with tests after each; ends with review-code. In the flows the simplify step calls the `simplify` skill of the harness, and this one where there is none | Code works but is harder to read than it should be |
+| `simplify-code` | Simplifies recently changed code while preserving exact behavior: Osmani's code-simplification with four questions added. Full form: four fresh subagents look for repeats of what the project already has, needless complexity, wasted work and a fix in the wrong place; the main session applies the findings one at a time with tests after each. Short form, in flow-code-fix: one pass over Osmani's list, no subagents | In every task that changes code, after the last step and before the review |
 
 ### Review and release
 
@@ -278,7 +278,7 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7["implement, simplify, review-code"]
+  n7["implement, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, tag, retro, closing the task"]
@@ -301,7 +301,7 @@ flowchart TD
 | 5 | `handoff`, `prototype` | A question that needs running code: prototype in a new session, hand off back, then continue the interview. | new session |
 | 6 | `to-spec` | Write the spec. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
-| 7 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
+| 7 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify-code` and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 8 | `flow-code-release` | launch-check over the review record (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. A review runs only for commits the record does not cover. | main session |
 | | **Stop** | Gates of flow-code-release: go or no-go, the pull request body | you |
 
@@ -381,7 +381,7 @@ flowchart TD
   n4 --> n5
   n6{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n5 --> n6
-  n7["implement, simplify, review-code"]
+  n7["implement, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n6 --> n7
   n9["flow-code-release: launch-check, pr, tag, retro, closing the task"]
@@ -404,7 +404,7 @@ flowchart TD
 | 5 | `handoff`, `prototype` | A question that needs running code: handoff, prototype, handoff back. | new session |
 | 6 | `to-spec` | Spec with a change matrix across repositories and a builder check: a fresh subagent reads the draft as an implementer, and its questions come to you before the spec is shown. Its Steps go shared changes and contracts first, then service by service. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
-| 7 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
+| 7 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify-code` and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 8 | `flow-code-release` | launch-check over the review record (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. A review runs only for commits the record does not cover. | main session |
 | | **Stop** | Gates of flow-code-release: go or no-go, the pull request body | you |
 
@@ -428,7 +428,7 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement + one-off comparison with the old service, simplify, review-code"]
+  n5["implement + one-off comparison with the old service, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6["deprecation-and-migration (traffic switch or retirement)"]
@@ -453,7 +453,7 @@ flowchart TD
 | 3 | `grill-with-docs` | Hidden rules, transaction boundaries, port 1:1 or pay down debt, how to split data and switch traffic. Decisions go to ADRs. | main session |
 | 4 | `to-spec` | API and broker contracts, error formats, data compatibility. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
-| 5 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. Before `simplify` it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite. | main session, reviewers in fresh subagents |
+| 5 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify-code` and the one review of the task. Before `simplify-code` it compares the new service with the old one once, on the same inputs: a check of the port, not part of the test suite. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 6 | `deprecation-and-migration` | Only for a task that switches traffic or retires the old API. | main session |
 | | **Stop** | Gate 2: you decide the traffic switch and the retirement date | you |
 | 7 | `flow-code-release` | launch-check over the review record (go or no-go with the rollback plan), the pull request, a tag when the git workflow or your answer says so, retro, closing the task after the merge. A review runs only for commits the record does not cover. | main session |
@@ -479,7 +479,7 @@ flowchart TD
   n2 --> n3
   n4{{"Gate 1: approval of the short spec, always, in a later turn than the draft"}}
   n3 --> n4
-  n5["implement: fix with its listed test, then simplify, review-code"]
+  n5["implement: fix with its listed test, then simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6["pr, retro"]
@@ -500,7 +500,7 @@ flowchart TD
 | 3 | `diagnosing-bugs` | Find the cause without changing code. Cause unknown (flaky, race, regression): diagnosing-bugs up to the proven cause, its probes removed. Symptom known (stack trace, wrong output): trace it to the cause. Small clear change: state what changes. | main session |
 | 4 | `to-spec` | Short spec in the body of the task: the cause, what changes in the behaviour, which files, what does not change, and the test or "no test" with the reason. | main session |
 | | **Stop** | Gate 1: approval of the short spec, always, in a later turn than the draft | you |
-| 5 | `implement` | The test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit; then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
+| 5 | `implement` | The test of the short spec first, red for the right reason, then the fix, or the fix alone when the spec says "no test"; the full test run once at the end; commit; then `simplify-code` in its short form and the one review of the task. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 6 | `pr` | The pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. | main session |
 | 7 | `retro` | What would have prevented the bug. | main session |
 | 8 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
@@ -525,7 +525,7 @@ flowchart TD
   n2 --> n3
   n4["grill-with-docs"]
   n3 --> n4
-  n5["Approve the rules, tdd characterisation, simplify, review-code"]
+  n5["Approve the rules, tdd characterisation, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n4 --> n5
   n6{{"Gate 2: you choose what follows"}}
@@ -549,7 +549,7 @@ flowchart TD
 | | **Stop** | Gate 1: you approve the quality bar | you |
 | 4 | `grill-with-docs` | Critical invariants (data formats, API backward compatibility), recorded as ADRs through domain-modeling. | main session |
 | 5 | `tdd` | Take the task (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: you approve the list of current rules first, then they are written. | main session |
-| 6 | `review-code` | `simplify`, then the one review of the task, over the tests. The review ends with its full report, and you decide on the open findings. | fresh subagents, decision in the main session |
+| 6 | `review-code` | `simplify-code`, then the one review of the task, over the tests. The review ends with its full report, and you decide on the open findings. | fresh subagents, decision in the main session |
 | 7 | `pr` | The pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. | main session |
 | | **Stop** | Gate 2: you choose what follows (a feature in flow-code-feature, a bug in flow-code-fix), as another task with its own start agreement | you |
 | 8 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
@@ -576,7 +576,7 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: approval of the spec with its Steps, in a later turn than the draft"}}
   n4 --> n5
-  n6["implement, simplify, review-code"]
+  n6["implement, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n5 --> n6
   n7["pr"]
@@ -598,7 +598,7 @@ flowchart TD
 | 4 | `grill-with-docs` | Only internals or the public interface too, how callers migrate. Decisions go to ADRs. | main session |
 | 5 | `to-spec` | Write the spec; the step 2 list goes into its Tests table, its first Step writes those tests and gets them green on the current code, the others go along expand and contract: the new structure beside the old, switch the calls in batches, remove the old. | main session |
 | | **Stop** | Gate 1: approval of the spec with its Steps, in a later turn than the draft | you |
-| 6 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. The tests are green on every commit. | main session, reviewers in fresh subagents |
+| 6 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify-code` and the one review of the task. The tests are green on every commit. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 7 | `pr` | The pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. | main session |
 | 8 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
@@ -624,7 +624,7 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 2: spec approval, in a later turn than the draft"}}
   n4 --> n5
-  n6["implement, simplify, review-code"]
+  n6["implement, simplify-code, review-code"]
   r{{"You decide on the open findings of the review"}}
   n5 --> n6
   n7["pr"]
@@ -646,7 +646,7 @@ flowchart TD
 | | **Stop** | Gate 1: you approve the target | you |
 | 4 | `to-spec` | Many changes: a spec with target metrics. A local change: a short spec. | main session |
 | | **Stop** | Gate 2: spec approval, in a later turn than the draft | you |
-| 5 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify` and the one review of the task. The review ends with its full report, and you decide on the open findings. It reports before and after numbers. | main session, reviewers in fresh subagents |
+| 5 | `implement` | The code step by step along the Steps of the spec in the main session; a single tightly scoped step may go to a subagent. Then `simplify-code` and the one review of the task. It reports before and after numbers. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 | 6 | `pr` | The pull request, as far as the git workflow or your answer allows; skipped when the work went straight into the main branch. | main session |
 | 7 | - | Close the task by `CLOSE.md` of the `flow` skill once the merge is confirmed; until then it waits in progress. | main session |
 
@@ -687,7 +687,7 @@ flowchart TD
 |---|---|---|---|
 | 1 | - | Start agreement by `START.md` of the `flow` skill: the type and size of the task, the flow and its steps, what is proposed to skip. Nothing is written before your approval. Not repeated when another flow calls this one. | main session |
 | | **Stop** | Start agreement: you approve the flow, its steps and what is skipped | you |
-| 2 | `review-code` | Read the review record of the task. No record: `simplify` and the review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
+| 2 | `review-code` | Read the review record of the task. No record: `simplify-code` and the review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
 | 3 | `launch-check` | Given the review record: its checklist and the go or no-go decision with a rollback plan. | main session |
 | | **Stop** | Gate 1: you answer go or no-go | you |
 | 4 | `pr` | The title and body of the pull request: what the change brings and why. Push it and open it only as far as the Git workflow block or your git answer allows. | main session |
@@ -836,7 +836,7 @@ flowchart TD
   n3 --> n4
   n5{{"Gate 1: you decide which to fix; nothing is changed before the answer"}}
   n4 --> n5
-  n6["implement, then simplify, review-code over the fixes"]
+  n6["implement, then simplify-code, review-code over the fixes"]
   n5 --> n6
   r{{"You decide on the open findings of the review"}}
   n6 --> r
@@ -854,7 +854,7 @@ flowchart TD
 | 4 | `improve-codebase-architecture` | Optional: questions about module boundaries or the direction of dependencies. | main session |
 | 5 | - | Present the findings. | main session |
 | | **Stop** | Gate 1: you decide which to fix; nothing is changed before the answer | you |
-| 6 | `implement` | You approve the test list for the findings, then the agreed fixes are made by the approved list of findings and that test list; `simplify` and one review of the fixes at the end. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
+| 6 | `implement` | You approve the test list for the findings, then the agreed fixes are made by the approved list of findings and that test list; `simplify-code` and one review of the fixes at the end. The review ends with its full report, and you decide on the open findings. | main session, reviewers in fresh subagents |
 
 **With Atlas diagrams:** The architecture reviewer reconciles plan and fact (architecture-plan Reconcile, report only) and the report lists drift by element id.
 
@@ -1067,7 +1067,7 @@ One review per task, at its end. Every axis has its own reviewer with a fresh co
 
 ```mermaid
 flowchart TD
-  I["implement: the code, step by step"] --> Z["simplify"] --> L["review-code: one review of the task"]
+  I["implement: the code, step by step"] --> Z["simplify-code"] --> L["review-code: one review of the task"]
   L --> F["Critical and Required fixed"] --> Q{{"full report: you decide on the open findings"}} --> W["review record"]
   W --> LC["launch-check over the record"]
 ```
@@ -1079,7 +1079,7 @@ flowchart TD
 | Plus | Your own floor-guard read of the diff: a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold | The same floor-guard read |
 | Report | Standards, Spec, Security | Standards, Spec, Security, Architecture and one heading per language |
 
-Rules for both sets: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Critical and Required findings are fixed in the main session and committed on top, then the tests, the typecheck and a compile run; the fixes get no second review. Then you get the whole report in one message: every finding of every reviewer, fixed or open, every question for you, and what `simplify` changed and skipped. The agent stops until you decide on everything that is open. The result is written into the comments of the task as the review record. Report-only skips the fixes and the record. No package or installer is built before every step of the flow is done, unless you ask for it or the check of a step needs it. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it. With a test list, the reviewers check the tests against it both ways: a listed rule with no test in any repository of the change and a test added by the change that is not on the list are Required, and a rule the list misses is a question to you. The fixes include the test of a listed rule that has none; without your answer no other test is added and none is deleted. A test added by the change that is not on the list is shown to you and removed only on your word.
+Rules for both sets: severities are Critical, Required, Optional and Nit; every finding is checked against callers, guards and tests before it is reported; a defect already in the base is labelled apart from a regression the change introduces; zero findings is a valid result. Critical and Required findings are fixed in the main session and committed on top, then the tests, the typecheck and a compile run; the fixes get no second review. Then you get the whole report in one message: every finding of every reviewer, fixed or open, every question for you, and what `simplify-code` changed and skipped. The agent stops until you decide on everything that is open. The result is written into the comments of the task as the review record. Report-only skips the fixes and the record. No package or installer is built before every step of the flow is done, unless you ask for it or the check of a step needs it. The standards axis carries a fixed baseline of twelve Fowler code smells as judgement calls; a documented repo standard always overrides it. With a test list, the reviewers check the tests against it both ways: a listed rule with no test in any repository of the change and a test added by the change that is not on the list are Required, and a rule the list misses is a question to you. The fixes include the test of a listed rule that has none; without your answer no other test is added and none is deleted. A test added by the change that is not on the list is shown to you and removed only on your word.
 
 **Why it saves tokens.** A task is reviewed once. A small change gets three reviewers, language reviewers see only their own files, and the release reviews only what no review has covered.
 

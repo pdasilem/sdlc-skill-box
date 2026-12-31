@@ -6,20 +6,35 @@ disable-model-invocation: true
 
 Simplify code by reducing complexity while preserving exact behavior. The goal is not fewer lines but code a new team member understands faster than the original. Default scope is recently changed code; broaden it only when the user says so.
 
+## Forms
+
+- **Full** (default): four fresh subagents search, each with one question of the Questions section; you apply.
+- **Short**, only when the calling flow asks for it: no subagents, you scan for the Opportunities yourself.
+
 ## Process
 
 1. Read the project pointers (`CLAUDE.md` or `AGENTS.md`) and study the conventions, including the comment policy. Match neighboring code for import ordering, function style, naming, error handling and type annotation depth.
 2. Identify the target: recent changes unless a broader scope is given.
 3. Understand before touching (Chesterton's Fence): the code's responsibility, callers, callees, edge cases, error paths, the tests that define its behavior, and why it was written this way (check git blame). If you cannot answer, read more context first.
-4. Scan for opportunities (below).
+4. Find. Full form: spawn the four subagents of the Questions section in parallel, wait for all of them and join the findings that point at the same place. Short form: scan for the Opportunities below.
 5. Apply one simplification at a time and run the tests after each. If tests pass, commit or continue; if they fail, revert that change and reconsider. Keep refactoring commits separate from feature or bug-fix changes. If a refactor would touch more than 500 lines, use automation (codemods, AST transforms) instead of hand edits.
-6. Verify: tests pass without modification, the build succeeds, linter and formatter pass, the diff is clean, and the result is genuinely easier to understand. If it is not, revert. Use `review-code` to review the result, unless the calling skill runs it right after.
+6. Verify: tests pass without modification, the code compiles, linter and formatter pass, the diff is clean, and the result is genuinely easier to understand. If it is not, revert. Use `review-code` to review the result, unless the calling skill runs it right after.
+7. Report what was simplified and what was skipped. Skip, and name with the reason, every finding whose fix would change behavior or needs a rework of code outside the change.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
 
 In a subagent you cannot reach the user: use the answers the orchestrator passed in, and return every other question this skill puts to the user to the orchestrator instead of asking it.
 
 Before every change ask: same output for every input, same error behavior, same side effects and ordering, existing tests pass unmodified. If you are not sure a change preserves behavior, do not make it.
+
+## Questions
+
+Each subagent gets the diff commands, the commit list and its one question, changes nothing, and returns for every finding `file:line`, what is wrong, what it costs and the simpler form.
+
+- **Repeats**: what does the changed code write anew that the project already has? Search the whole project, the shared modules and the neighbours of the change first, and name the existing code to call instead. Two new pieces that do the same thing count too.
+- **Complexity**: the Opportunities and Balance sections below, pasted in full.
+- **Wasted work**: what does the change compute, read or build more often than needed? Repeated calls and reads, independent operations run one after another, heavy work at startup or in a frequent path, objects that keep more alive than they use.
+- **Wrong place**: does the change sit where the cause is? Look for a special case attached to shared code, the same decision taken in two places by two rules, and a workaround over a mechanism that should change itself.
 
 ## Opportunities
 
