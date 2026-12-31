@@ -19,12 +19,6 @@ Use for a service that already exists as a repository. Building one from scratch
 5. Optional, ask which: `grill-with-docs` over its logic (terms and ADRs through `domain-modeling`), `constraint-driven-development` for its quality bar.
 6. Close the task: read and follow `../flow/CLOSE.md`. With Atlas diagrams, the section below comes first.
 
-## Run rules
-
-- How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Interviews and approvals run in the main session; research, writing and reviews in fresh subagents. Without subagents, run the same steps in order in the main session.
-- Stop at every gate and wait for an explicit answer; silence is not approval.
-
 ## With Atlas diagrams
 
 Needs the Atlas tracker and an `### Architecture diagrams` section in the agent file.

@@ -19,15 +19,9 @@ Use before development, at a handover or for tech-debt planning. Reviewing a cha
    - `security-and-hardening`: audit of the code and its dependencies.
    - `performance-optimization`: bottlenecks and anti-patterns.
    - Web UI only: `accessibility-engineering` (WCAG 2.2 AA), `frontend-ui-engineering`, and measured web performance through `browser-testing-with-devtools`.
-4. `constraint-driven-development`: measure dependency vulnerabilities and other metrics and hold them as the bar.
-5. One report, findings by severity. Gate 1: the user chooses which findings to fix; nothing is changed before the answer.
+4. `constraint-driven-development`, measuring only: dependency vulnerabilities and other metrics. Nothing is written as the bar yet.
+5. One report, findings by severity, with the measured values proposed as the bar. Gate 1: the user chooses which findings to fix and approves the bar; nothing is changed before the answer. Then record the approved bar.
 6. Chosen debt: agree anew by `../flow/START.md` on the flow for it. One result goes to its code flow, several to `flow-desk-decompose`.
-
-## Run rules
-
-- How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Interviews and approvals run in the main session; research, writing and reviews in fresh subagents. Without subagents, run the same steps in order in the main session.
-- Stop at every gate and wait for an explicit answer; silence is not approval.
 
 ## With Atlas diagrams
 

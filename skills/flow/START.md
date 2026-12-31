@@ -4,8 +4,8 @@ The first step of every flow, whether the router picked the flow or the user cal
 
 ## Agree
 
-1. Read the request, the task on the board, the code and the documents. Write nothing.
-2. Show in one message:
+1. Read the request, the task on the board, the agent file (`CLAUDE.md` or `AGENTS.md`) and the tracker document. Do not open the code: work on the task itself starts after the approval. Write nothing.
+2. Show in one message, about the process only: no findings, no solution and no questions about the task. The one question allowed here is the one without which the flow or the size cannot be chosen.
    - the type of the task and its size (Size below);
    - the chosen flow and why;
    - the steps of that flow, in order;
@@ -17,8 +17,21 @@ The first step of every flow, whether the router picked the flow or the user cal
    2. `GUIDE-SYNC.md` in this directory.
    3. The card, when the flow needs one and there is none.
    4. The next step of the chosen flow, or the step agreed as the entry.
+5. Questions about the task belong to the interview of the flow. A flow without one asks them together with the draft of the short spec.
+
+An untriaged task that neither the user nor a flow created: propose `flow-desk-triage`.
 
 The type or the size turns out different during the work: stop and agree anew.
+
+## Run rules
+
+They hold in every flow.
+
+- How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
+- Main session: interviews, specs, approvals, code and documents. Fresh subagents: reviews, checks and research, and the code of a single step when `implement` allows it. Without subagents, run the same steps in order in the main session.
+- Stop at every gate and wait for an explicit answer; silence is not approval.
+- Git: when the agent file has no `### Git workflow` block and the user has not been asked yet, ask once, before the first git action, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format), and pass the answer to every subagent that commits.
+- The tracker lifecycle belongs to `implement` (take the task, check blockers) and `CLOSE.md` in this directory (close it); a flow without `implement` names the step that takes the task.
 
 ## Size
 
@@ -36,9 +49,10 @@ The type or the size turns out different during the work: stop and agree anew.
 
 ## Skipping steps
 
+- Never propose to skip the review. Do not propose to skip the interview either: it is absent only when the work starts at the implementation.
 - Skip a step only when the user approved it here or said so later. The spec of another task does not prove that a step of this one is done.
 - Propose to start at the implementation only when the task has the role `ready-for-agent` and a spec of its own: in its body, or the agent brief `triage` wrote on it. Without both, the flow runs from its first step.
-- Every step of that spec is already ticked: propose the step after the implementation, or `CLOSE.md` in this directory when the pull or merge request of the task already exists.
+- Every step of that spec is already ticked: with no review record in the comments of the task, propose to start at its review. With one, propose the step after the implementation, or `CLOSE.md` in this directory when the pull or merge request of the task already exists.
 
 ## Postponed question
 

@@ -18,7 +18,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 4. When the change targets a feature that has already shipped, write a **delta spec** in the body of the current task, linked to the original spec: it lists only what is added, changed or removed relative to the current behavior, and inherits everything else. Never rewrite the shipped spec; after the change ships, fold the outcome back into the original. "Implemented" is the delta task's closed state, not a status line.
 
-5. Write the spec using the template below. Its Steps section is the plan of the work and is approved together with the spec. When the calling flow asks for a builder check, run the **builder check** below on the draft first. Show the spec to the user. **Stop there.** The spec needs the user's explicit approval, given in a later turn than the one that showed it: silence is not approval, and neither is a reply that arrives in the same turn. Publish only after that approval, in this order:
+5. Write the spec using the template below. Its Steps section is the plan of the work and is approved together with the spec. Run the **builder check** below on the draft first. Show the spec to the user. **Stop there.** The spec needs the user's explicit approval, given in a later turn than the one that showed it: silence is not approval, and neither is a reply that arrives in the same turn. Publish only after that approval, in this order:
 
    1. Write the spec into the body of its own task; with no task yet, create one as the tracker document says.
    2. Give that one task the ready-for-agent role as the `triage-labels` document says, never earlier and never to several tasks at once. No additional triage is needed.
@@ -36,7 +36,7 @@ When the calling flow asks for a short spec, skip steps 3 and 4 and the template
 
 ## Builder check
 
-Run it only when the calling flow asks for it. Dispatch a fresh subagent with the prompt in [builder-check-prompt.md](builder-check-prompt.md), filled with the domain and the draft spec pasted in. It reads the spec as an implementer who cannot ask questions and returns a ranked list of questions where a wrong guess would matter.
+Run it on every full spec; a short spec goes without it. Dispatch a fresh subagent with the prompt in [builder-check-prompt.md](builder-check-prompt.md), filled with the domain and the draft spec pasted in. It reads the spec as an implementer who cannot ask questions and returns a ranked list of questions where a wrong guess would matter.
 
 When it reports nothing important left, show the spec. Otherwise put its questions to the user in one message, most important first, each as a proposal to confirm: the question and the answer you propose. Update the draft with their answers, then show the spec.
 

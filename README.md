@@ -20,7 +20,7 @@
 
 - An attempt to take the best of two good skill packs and merge them into one.
 - End-to-end flows for the different ways a developer works. The free mode stays: any skill can be run by hand, step by step.
-- 15 flows take a task through with one command: an agreement on the flow, interview, spec, implementation, review, release. Interviews and approvals run in the main session, the rest of the work in subagents.
+- 15 flows take a task through with one command: an agreement on the flow, interview, spec, implementation, review, release. Interviews, approvals, code and documents stay in the main session; subagents review, research and check.
 - Review per language: 9 language reviewers and 5 personas (code, security, tests, accessibility, web performance).
 - Works in Claude Code, Codex, Gemini CLI and any agent that supports Agent Skills. With [Atlas](https://github.com/pdasilem/elyvo-atlas/releases), tasks, documents and C4 diagrams live in a notes vault.
 
@@ -43,11 +43,11 @@
 flowchart LR
   S["/sdlcsb-setup"] --> F["/flow task"]
   F --> G0{{"you approve the flow and its steps"}} --> I["interview and spec with its steps"] --> G1{{"you approve the spec"}}
-  G1 --> M["implementation in a subagent, light review"]
-  M --> R["full review"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
+  G1 --> M["implementation in the main session"]
+  M --> R["one review: a reviewer per axis"] --> L["launch-check"] --> G3{{"you decide: go or no-go"}} --> P["pull request"] --> C["the task is closed after the merge"]
 ```
 
-One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets a light review: one reviewer per language in the diff. At the end of a flow come a full review by parallel reviewers and a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
+One request is one task with one spec. Work with several separately checked results is split into the tasks of an epic by `flow-desk-decompose`, and you approve the list. Every task gets one review after the last step, simplification included: a fresh reviewer for each axis and each language, three for a small change. Before a release comes a pre-launch check. Commits, pushes, PRs and tags happen only as the Git workflow block written at setup allows. Any skill can also be run by hand, without a flow.
 
 ## Flows
 
@@ -113,7 +113,7 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 
 | Skill | What it does |
 |---|---|
-| [`implement`](skills/implement/SKILL.md) | Implements one task by its approved spec, step by step and test-first, and reviews it light |
+| [`implement`](skills/implement/SKILL.md) | Implements one task by its approved spec, step by step and test-first, and ends with its review |
 | [`tdd`](skills/tdd/SKILL.md) | Red-green loop from the approved test list, with anti-patterns, floor-guard, good-test rules and Rust, Java, Go and Kotlin references |
 | [`simplify-code`](skills/simplify-code/SKILL.md) | Simplifies recently changed code, behaviour unchanged |
 
@@ -124,8 +124,8 @@ Code flows change code; desk flows produce knowledge, decisions or documents.
 
 | Skill | What it does |
 |---|---|
-| [`review-code`](skills/review-code/SKILL.md) | Light review per task, full review at the end of a flow, a report-only mode without fixes, at most two fix rounds |
-| [`launch-check`](skills/launch-check/SKILL.md) | Parallel reviewers or a reused full review, the security checklist, go or no-go and a rollback plan |
+| [`review-code`](skills/review-code/SKILL.md) | One review per task, a fresh reviewer per axis and language, a smaller set for a small change, a report-only mode without fixes |
+| [`launch-check`](skills/launch-check/SKILL.md) | Parallel reviewers or the review record of the task, the security checklist, go or no-go and a rollback plan |
 | [`pr`](skills/pr/SKILL.md) | Writes a pull request body |
 | [`retro`](skills/retro/SKILL.md) | Retrospective of a session for the agent environment |
 

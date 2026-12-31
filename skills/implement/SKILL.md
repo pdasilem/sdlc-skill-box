@@ -4,9 +4,15 @@ description: "Implement one task by its approved spec, step by step."
 disable-model-invocation: true
 ---
 
-Implement one task by the approved spec in its body. A flow runs this skill in one fresh subagent for the whole task.
+Implement one task by the approved spec in its body, in this session: it holds the reasoning behind the spec.
 
-In a subagent you cannot reach the user: use the answers the orchestrator passed in, and return every other question this skill puts to the user to the orchestrator instead of asking it.
+## Subagents
+
+A single step may go to a fresh subagent when it is scoped tightly enough to run with the user away from the keyboard, no steering. Only its code goes there: taking the task, the ticks, the review and everything in Finish stay in this session. The subagent works by the Build section below for that one step. When it reports, read its diff and run the check of the step yourself before you tick it.
+
+Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
+
+In a subagent you cannot reach the user: return every question this skill puts to the user instead of asking it.
 
 ## Take the task
 
@@ -19,7 +25,7 @@ The tracker and triage label vocabulary come from the project pointers (`CLAUDE.
 3. Read the spec and the linked ADRs as the primary context. Check the blocking links and warn the user if any blocker is still open.
 4. Mark the task in progress exactly as the tracker document says; its role stays as it is. The first task of an epic taken into work puts the epic in progress too.
 5. If the project's agent file (`CLAUDE.md` or `AGENTS.md`) has a `### Architecture diagrams` section, call the Skill tool with "architecture-plan" and run Start for the task. Then read only the plan elements, links and flows the spec lists (`likec4_read_part` of the service plan for each element and flow, their links come with them; `likec4_read` when there is no such tool) and treat them as the target design. If the code has to differ from them, stop and ask the user.
-6. Note the commit you start from: it is the fixed point for the review. When you continue interrupted work, it is the commit before the first one of the task.
+6. Note the fixed point for the review: the commit before the first one of the task, also when you continue interrupted work.
 
 ## Build
 
@@ -38,6 +44,6 @@ Git follows the `### Git workflow` block in the agent file over this skill's def
 ## Finish
 
 1. Remove the imports, variables and functions your change made unused; leave dead code that was there before unless the user asks. Commit your work to the current branch.
-2. Call the Skill tool with "review-code" in light mode over all commits made since the fixed point; its Critical and Required findings go through review-code's fix loop.
+2. After the last step, call the Skill tool with "review-code" over all commits made since the fixed point. It is the one review of the task, simplification included: no step gets its own. Start it without waiting for the user, and do not report the code as written or the task as done before its fixes are in.
 3. Before reporting done, run the verification commands (tests, typecheck, build) in this same turn and read their exit codes. A subagent saying it succeeded is not proof: check its diff and rerun the tests.
 4. Report what was done and the "noticed but not touching" list. Do not close the task: it is closed after the merge, by `../flow/CLOSE.md`.

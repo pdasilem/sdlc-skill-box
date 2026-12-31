@@ -16,15 +16,11 @@ Use when tests are missing and an edit risks a regression. With tests in place g
 2. `sdlcsb-setup`, unless it has already run, and the repository map in the agent file (Claude Code: `/init`).
 3. `constraint-driven-development`: which checks (types, lint, secrets, tests) block work and at what thresholds; measure today's values and hold them. Gate 1: the user approves the quality bar.
 4. Critical invariants (data formats, API backward compatibility): `grill-with-docs`, recorded as ADRs through `domain-modeling`.
-5. Take the task as the tracker document says (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: show the list of its current rules in the main session and get the user's approval, then `tdd` (section Legacy code: characterise first) in fresh subagents per area, given the approved list.
-6. Gate 2: the user chooses what follows: a feature in `flow-code-feature`, a bug in `flow-code-fix`. It is another task with its own start agreement.
-7. Close the task: read and follow `../flow/CLOSE.md`.
-
-## Run rules
-
-- How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Interviews and approvals run in the main session; research, writing and reviews in fresh subagents. Without subagents, run the same steps in order in the main session.
-- Stop at every gate and wait for an explicit answer; silence is not approval.
+5. Take the task as the tracker document says (in progress). Characterisation tests that pin the current behaviour of the area to be changed, before any edit: show the list of its current rules and get the user's approval, then write them as the `tdd` skill says (section Legacy code: characterise first).
+6. `review-code` over the tests, since the commit before the first one of the task: the one review of the task.
+7. `pr`: the pull request, as far as the `### Git workflow` block or the user's git answer allows. Skip it when the work went straight into the main branch.
+8. Gate 2: the user chooses what follows: a feature in `flow-code-feature`, a bug in `flow-code-fix`. It is another task with its own start agreement.
+9. Close the task: read and follow `../flow/CLOSE.md`.
 
 ## With Atlas diagrams
 
@@ -32,4 +28,4 @@ Needs the Atlas tracker and an `### Architecture diagrams` section in the agent 
 
 ## Done
 
-The quality bar is written down, the invariants are ADRs, the approved rules of the area to change have green characterisation tests, the next flow is named, and the task is closed or waits for the merge.
+The quality bar is written down, the invariants are ADRs, the approved rules of the area to change have green characterisation tests, no open Critical or Required finding in the review, the next flow is named, and the task is closed or waits for the merge.

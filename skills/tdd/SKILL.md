@@ -111,7 +111,7 @@ Tightening the bar should be silent; loosening it should be loud: report it to t
 - **One mutation per new behavior.** Once green, invert one condition the new code adds (drop a negation, swap `&&` for `||`, change a boundary), run that test, then restore the file from a copy. If the test stays green it cannot fail: strengthen the input of that approved test. Run it on the new behavior only, not the whole suite.
 - **Property and fuzz tests** only where a row of the list calls for one.
 - **Bugs: Prove-It.** For a bug in a rule that gets a test, reproduce it as the listed failing test at a correct seam before any fix, then fix, then watch it pass. Call the Skill tool with "diagnosing-bugs" to build the loop and find the seam; its regression-test phase is this step.
-- **Refactoring is not part of the loop.** It belongs to the `simplify-code` skill after the cycle, not to the red → green implementation cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (see the `review-code` skill), not the red → green implementation cycle.
 - **Don't re-run without a change.** After a clean run, run the same command again only after the code changed.
 
 ## Mock drift

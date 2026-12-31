@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 - 2026-12-31
+
+The main session writes the code, and every task gets one review.
+
+- `implement` runs in the main session. A single step may go to a fresh subagent when it is tightly scoped, its code only; the brief is made of pointers, not of a retelling. Before, one subagent got the whole task.
+- One review per task, at the end of `implement`, simplification included. The light and full modes are gone: each axis (standards, spec, security, architecture, simplicity) and each language has its own reviewer; a small change gets standards, spec and simplicity.
+- Critical and Required findings are fixed on top, then the tests and the build run; the fixes get no second review.
+- `review-code` writes a review record into the comments of the task. `flow-code-release` and `launch-check` read it and review only the commits it does not cover; with a record `launch-check` starts no reviewer.
+- The separate `simplify-code` step is removed from the flows; the skill stays for a call of its own.
+- The start agreement is about the process only: the agent reads the request, the task, the agent file and the tracker document, does not open the code and asks nothing about the task. It never proposes to skip the interview or the review.
+- The run rules of the flows are in `flow/START.md` once instead of a copy in every flow.
+- `to-spec` runs the builder check on every full spec.
+- `flow-code-refactor` approves the list of rules first and writes their tests as the first step of the implementation. `flow-code-legacy` reviews its tests.
+- `flow-code-fix`, `flow-code-optimize`, `flow-code-refactor` and `flow-code-legacy` open the pull request.
+- `flow-desk-audit` records the quality bar only after the user approved it. `flow-desk-document` writes the document in the main session.
+- The guide starts with a note that sends an agent to the skills, and `GUIDE-SYNC.md` copies it with a shell command instead of through the context.
+
 ## 0.2.1 - 2026-12-29
 
 - `implement` reads the plan elements and flows of the spec one by one with `likec4_read_part`, and with `likec4_read` only when Atlas has no such tool.

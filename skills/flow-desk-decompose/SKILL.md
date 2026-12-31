@@ -28,12 +28,6 @@ Use for several results that are checked separately, a new service from scratch,
 - **A port of a service**: the order of the tasks is contracts and data, reads, writes and workers, configs, traffic switch, retirement of the old service. The tasks run by `flow-code-port`.
 - **A new service**: the skeleton is the first task and runs by `flow-code-new-service`, the other tasks by `flow-code-feature`.
 
-## Run rules
-
-- How steps run: a step that names a skill whose frontmatter has `disable-model-invocation: true`, or another flow, is run by reading `../<name>/SKILL.md` and following it, not through the Skill tool. Other skills may be invoked normally or read the same way.
-- Interviews and approvals run in the main session; research, writing and reviews in fresh subagents. Without subagents, run the same steps in order in the main session.
-- Stop at every gate and wait for an explicit answer; silence is not approval.
-
 ## Done
 
 The epic and its tasks are on the board with their blocking edges, every task has the role `needs-info`, and the first unblocked task is named.

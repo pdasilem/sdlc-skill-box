@@ -8,7 +8,7 @@ Decide whether the current change can go to production. Reviewers run in paralle
 
 ## Phase A: Parallel fan-out
 
-Reuse mode: when a `review-code` full report for the same change exists in this session (the flow passes it, or it is in the conversation) and no commits were added after it, take its code, security and language findings as the reviewer reports and do not spawn code-reviewer, security-auditor or the language reviewers again. Run only test-engineer, then Phase B and Phase C. When commits came after the report, run the full fan-out for the new commits' files only. Run on its own, with no such report, it always runs the full fan-out below.
+Reuse mode: when the task has a review record of `review-code` (in its comments, passed by the flow, or in the conversation) and no commits after the last one it names, spawn no reviewer at all: take the findings of the record and go to Phase B. When commits came after it, run the fan-out below for those commits only. With no record, run the full fan-out below.
 
 Spawn the reviewers concurrently. Issue every Agent call in one assistant turn so they run in parallel; sequential calls defeat the purpose. Each gets the diff of the change (staged changes or the commits since the fixed point the user names), the test list (the spec's and any the user approved in chat, together) and, when there are any, the other repositories of the change with their fixed points, and returns only its report. Each brief ends with: "Label every finding Critical, Required, Optional or Nit." Subagents do not spawn other subagents.
 
@@ -32,7 +32,7 @@ Plus one language reviewer for every language present in the diff, chosen by fil
 
 Agents are referenced by name. When the harness has no such agent, give a fresh subagent the persona from the pack file `../../agents/<name>.md`. A reviewer you defined yourself in `.claude/agents/` or `~/.claude/agents/` takes precedence over the pack's. When the harness has no subagents, run the personas one after another in the main session and treat their outputs as if they had returned in parallel.
 
-Skip the fan-out only when all of these hold: the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment. Otherwise run it, even when the diff looks small.
+Skip the fan-out only for a small change, by the conditions of the small set in `../review-code/SKILL.md`. Otherwise run it, even when the diff looks small.
 
 ## Phase B: Merge in the main session
 

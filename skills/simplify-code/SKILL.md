@@ -13,7 +13,7 @@ Simplify code by reducing complexity while preserving exact behavior. The goal i
 3. Understand before touching (Chesterton's Fence): the code's responsibility, callers, callees, edge cases, error paths, the tests that define its behavior, and why it was written this way (check git blame). If you cannot answer, read more context first.
 4. Scan for opportunities (below).
 5. Apply one simplification at a time and run the tests after each. If tests pass, commit or continue; if they fail, revert that change and reconsider. Keep refactoring commits separate from feature or bug-fix changes. If a refactor would touch more than 500 lines, use automation (codemods, AST transforms) instead of hand edits.
-6. Verify: tests pass without modification, the build succeeds, linter and formatter pass, the diff is clean, and the result is genuinely easier to understand. If it is not, revert. Use `review-code` to review the result, unless the calling flow runs `review-code` right after.
+6. Verify: tests pass without modification, the build succeeds, linter and formatter pass, the diff is clean, and the result is genuinely easier to understand. If it is not, revert. Use `review-code` to review the result.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
 

@@ -1,25 +1,25 @@
 ---
 name: review-code
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) against the repo's standards, the originating spec, security and the architecture, using one fresh-context reviewer per language. Light mode (default) reviews one task; full mode reviews the end of a flow. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) against the repo's standards, the originating spec, security, the architecture and simplicity, with a fresh-context reviewer for each axis and each language. A small change gets a smaller set. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Review the changes since a fixed point. Every reviewer starts with a fresh context window so axes and languages don't pollute each other; this skill aggregates their reports.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/sdlcsb-setup`.
 
-In a subagent you cannot reach the user: use the answers the orchestrator passed in, and return every other question this skill puts to the user to the orchestrator instead of asking it.
+## Sets
 
-## Modes
+One review per task, over its whole diff, after the last step. Every axis has its own fresh subagent.
 
-- **Light** (default, one task): one reviewer subagent per language present in the diff, each briefed with all four axes, plus your own floor-guard read of the diff.
-- **Full** (end of a flow, or when the user asks): parallel subagents for standards, spec, security, architecture, and one per language.
-- **Report-only**: either mode without the fix-up loop (step 6); nothing is changed or committed, and the findings are returned.
+- **Full set** (default): standards, spec, security, architecture, simplicity, and one reviewer per language in the diff.
+- **Small set**: standards, spec and simplicity. Only when all of these hold: the change touches two files or fewer, the diff is under 50 lines, and it does not touch authentication, payments, data access or config and environment. Judge by the diff, not by the flow.
+- **Report-only**: either set without steps 6 and 7; nothing is changed or committed, and the findings are returned.
 
-Light: `implement` (the review of `flow-code-fix` included), `simplify-code` run on its own, `flow-desk-review` over its fixes, and `flow-code-optimize` for a local change. Full: `flow-code-release` (which `flow-code-feature`, `flow-code-port` and `flow-code-new-service` end in), `flow-code-optimize` and `flow-code-refactor`. Full report-only: `flow-desk-review` before its gate.
+`implement` runs the review at its end, `flow-code-legacy` over its tests, `flow-code-release` only over commits no review has covered. `flow-desk-review` runs it report-only before its gate.
 
 ## Reviewers
 
-Agents are referenced by name. When the harness has no such agent, give a fresh subagent the persona from the pack file `../../agents/<name>.md`. When the Skill tool refuses a skill this one names, read `../<name>/SKILL.md` and follow it. When the harness has no subagents, or you run inside a subagent (as `implement` does in a flow) and cannot spawn more, run the reviews one after another yourself, and fix Critical and Required findings yourself instead of delegating the fix-up.
+Agents are referenced by name. When the harness has no such agent, give a fresh subagent the persona from the pack file `../../agents/<name>.md`. When the Skill tool refuses a skill this one names, read `../<name>/SKILL.md` and follow it. When the harness has no subagents, run the reviews one after another yourself.
 
 Pick the language reviewer by the extensions in the diff:
 
@@ -34,11 +34,11 @@ Pick the language reviewer by the extensions in the diff:
 | `.dart` | flutter-reviewer |
 | anything else | code-reviewer |
 
-Security in full mode: security-auditor.
+Security: security-auditor. Standards, spec, architecture and simplicity: code-reviewer.
 
 ### SQL and migrations
 
-When the diff has `.sql` files or migrations, paste this section into the brief of the reviewer for the language that owns the migrations, or of the standards reviewer when there is none (light mode: the code-reviewer that takes the `.sql` files). The reviewer reads the diff only and never connects to a database. It checks:
+When the diff has `.sql` files or migrations, paste this section into the brief of the reviewer for the language that owns the migrations, or of the standards reviewer when there is none. The reviewer reads the diff only and never connects to a database. It checks:
 
 - Lock-safe DDL on large tables: indexes created concurrently where the database supports it; a new column added nullable, backfilled, then set NOT NULL.
 - An applied migration is never edited; a change is a new migration.
@@ -97,39 +97,45 @@ Each smell reads *what it is* → *how to fix*:
 
 Every brief carries both diff commands, the commit list and, when there are any, the other repositories of the change with their fixed points, and ends with: "Check each finding against the callers, guards and tests that reach the code before reporting it, and drop it if they rule it out. Label a defect already present in the base separately from a regression this change introduces. Zero findings is a valid result: do not invent one. Label every finding Critical, Required, Optional or Nit."
 
-A brief names what to review; the reviewer decides what to report. Never tell a reviewer not to flag something.
+A brief names what to review; the reviewer decides what to report. Never tell a reviewer not to flag something. Do not pass your own conclusions about the change: handing the reviewer your conclusion biases it toward agreement.
 
 With a test list, paste it into the brief of the spec reviewer and of each language reviewer.
 
-The four axes:
+The five axes:
 
 - **Standards**: the standards files from step 3 and the smell baseline pasted in full (the reviewer has no other access to it). Report every place the diff violates a documented standard, citing the file and the rule, and any baseline smell, naming it and quoting the hunk. Documented-standard breaches can be hard; smells are judgement calls.
 - **Spec**: the path or fetched contents of the spec. Report requirements that are missing or partial, behavior in the diff that wasn't asked for (scope creep), and requirements that look implemented but wrong. Quote the spec line for each finding. Compare the tests with the test list both ways: a listed rule with no test in any repository of the change, and a test added by the change that is not on the list, are Required. A rule the list misses is a question for the user.
 - **Security**: core checks on the diff: secrets in code or logs, input validated at boundaries, injection, output encoding, authentication and authorization where needed, external data treated as untrusted, new dependencies.
-- **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids the spec lists and report the plan elements the diff contradicts or leaves undone.
+- **Architecture**: fit with the existing design: module boundaries, dependency direction, duplication of an existing helper, feature logic leaking into a shared module, a refactor that relocates complexity instead of reducing it. When the project's `CLAUDE.md` (or `AGENTS.md`) has a `### Architecture diagrams` section, add the C4 plan ids the spec lists and report the plan elements the diff contradicts or leaves undone. In the small set these ids go to the spec reviewer.
+- **Simplicity**: the Opportunities, Balance, Rationalizations and Red flags sections of `../simplify-code/SKILL.md`, pasted in full (the reviewer has no other access to it). Report every place in the code this change adds or edits that can be simpler with exactly the same behavior: quote the hunk and show the simpler form. Required when the gain is clear and the behavior provably stays the same, Optional when it is a matter of taste.
 
-**Light mode.** Spawn one language reviewer per language in the diff, in parallel, in the foreground, each given only its own files and all four axes. Then read the diff yourself for the floor-guard moves listed in the `tdd` skill (a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold) and add any hit as a finding.
-
-**Full mode.** Spawn in parallel, in the foreground:
+**Full set.** Spawn in parallel, in the foreground:
 
 - a standards reviewer (code-reviewer persona) with the Standards brief;
 - a spec reviewer (code-reviewer persona) with the Spec brief, skipped when no spec exists;
 - security-auditor with the Security brief;
 - an architecture reviewer (code-reviewer persona) with the Architecture brief; with the `### Architecture diagrams` section, it calls the Skill tool with `architecture-plan` and runs Reconcile, report-only, for every service the diff touches, and reports each difference between plan and fact with the element id and the task key. Under 300 words;
-- one language reviewer per language in the diff, with the language-specific correctness, idiom and performance brief.
+- a simplicity reviewer (code-reviewer persona) with the Simplicity brief;
+- one language reviewer per language in the diff, given only its own files, with the language-specific correctness, idiom and performance brief.
 
-Add your own floor-guard read of the diff.
+**Small set.** Spawn in parallel, in the foreground, the standards, spec and simplicity reviewers with the same briefs.
+
+With either set read the diff yourself for the floor-guard moves listed in the `tdd` skill (a test made easier or skipped, a silenced checker, unfinished work, a lowered threshold) and add any hit as a finding.
 
 ### 5. Aggregate
 
-Present the reports under `## Standards`, `## Spec`, `## Security`, `## Architecture` and one heading per language (light mode: one heading per language reviewer, findings tagged with their axis), verbatim or lightly cleaned. Do **not** merge or rerank findings: the axes are deliberately separate, and a change can pass one and fail another (code that follows every standard but implements the wrong thing, or does exactly what was asked and breaks the project's conventions).
+Present the reports under `## Standards`, `## Spec`, `## Security`, `## Architecture`, `## Simplicity` and one heading per language, only those that ran, verbatim or lightly cleaned. Do **not** merge or rerank findings: the axes are deliberately separate, and a change can pass one and fail another (code that follows every standard but implements the wrong thing, or does exactly what was asked and breaks the project's conventions).
 
 Within a report, order findings by leverage: correctness and security first, then structure, then the rest. End with one line: findings per axis by severity, and the worst issue within each axis. Don't pick a single winner across axes.
 
-### 6. Fix-up loop
+### 6. Fixes
 
 Severities: **Critical** blocks (security hole, data loss, broken functionality); **Required** must be addressed before merge; **Optional** is worth considering; **Nit** is minor and may be ignored.
 
-In report-only mode skip this step and return the aggregated report. Otherwise only Critical and Required findings enter the fix-up loop: hand them to one fresh implementer subagent, commit the fixes, and review the fix commits the same way, until none remain or two fix rounds have run. A listed rule with no test gets its test in the fix loop: the user has approved it. The fix loop adds no other test and deletes no test without the user's answer. A test added by the change that is not on the list is not handed to the implementer: show it to the user and remove it only on the user's word. A rule the list misses goes to the user as a question, and its test waits for the answer. When Critical or Required findings remain after the second round, stop and hand them to the user. Optional and Nit are reported and left to the user.
+In report-only mode skip this step and the next and return the aggregated report. Otherwise fix the Critical and Required findings in this session, commit the fixes on top and run the tests, the typecheck and the build. The fixes get no second review. A listed rule with no test gets its test here: the user has approved it. Add no other test and delete no test without the user's answer. A test added by the change that is not on the list: show it to the user and remove it only on the user's word. A rule the list misses goes to the user as a question, and its test waits for the answer. A Critical or Required finding you cannot fix or disagree with goes to the user; it stays open until it is fixed or the user accepts it. Optional and Nit are reported and left to the user.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
+
+### 7. Record
+
+When the work has a task, append the review record to its comments, as the tracker document says: the fixed point, the last commit covered (the last fix commit when there were fixes), the set that ran, the number of findings per axis by severity, and for every Critical and Required finding whether it was fixed, accepted by the user or is still open.
