@@ -66,10 +66,17 @@
     },
     {
       "name": "pr",
-      "from": {
-        "source": "pocock",
-        "path": "skills/engineering/pr"
-      }
+      "overlay": true,
+      "assembledFrom": [
+        {
+          "source": "pocock",
+          "path": "skills/engineering/pr"
+        },
+        {
+          "source": "osmani",
+          "path": "skills/code-review-and-quality"
+        }
+      ]
     },
     {
       "name": "retro",

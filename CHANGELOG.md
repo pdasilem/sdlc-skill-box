@@ -14,6 +14,7 @@ The main session writes the code, and every task gets one review.
 - `to-spec` runs the builder check on every full spec.
 - `flow-code-refactor` approves the list of rules first and writes their tests as the first step of the implementation. `flow-code-legacy` reviews its tests.
 - `flow-code-fix`, `flow-code-optimize`, `flow-code-refactor`, `flow-code-legacy`, `flow-code-add-service` and `flow-desk-document` open the pull request.
+- `pr` describes only what the change brings and why, after the Change Descriptions of Osmani. The visuals, the Evidence and the Merge Danger sections are gone.
 - `flow-desk-audit` records the quality bar only after the user approved it. `flow-desk-document` writes the document in the main session.
 - The guide starts with a note that sends an agent to the skills, and `GUIDE-SYNC.md` copies it with a shell command instead of through the context.
 

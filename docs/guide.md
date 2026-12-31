@@ -8,7 +8,7 @@ This guide describes the sdlcsb pack as it is built: what it is, which skills an
 
 sdlcsb is a spec-driven SDLC skill pack for coding agents: one skill per job, 15 flows for code and desk work, and reviewer agents for the main languages. Every flow starts with an agreement: the agent names the type and size of the task, the flow and its steps, and waits for your approval. Then comes an interview, a written spec with the steps of the work, your explicit approval, implementation, review, and for releases a launch check. A flow stops at every human decision and waits for an explicit answer; silence is not approval.
 
-**Where it comes from.** The pack is assembled from two public packs, Matt Pocock `mattpocock/skills` and Addy Osmani `addyosmani/agent-skills`, from their forks with Atlas edits (branch `atlas`, pinned by commit in `src/manifest.json`). Where both packs had a skill for the same job, one assembled skill replaced them: `tdd`, `review-code`, `implement`, `to-spec`, `diagnosing-bugs`. `launch-check` and `simplify-code` are assembled from Osmani's skills and commands. The language reviewer agents are adapted from the ECC pack of Affaan Mustafa. The flows, the router and `sdlcsb-setup` are the pack's own. Atlas support means: Atlas as a tracker (notes in a vault) and LikeC4 plan and fact diagrams used in planning, implementation and review (section 5). GitHub and GitLab trackers work without Atlas.
+**Where it comes from.** The pack is assembled from two public packs, Matt Pocock `mattpocock/skills` and Addy Osmani `addyosmani/agent-skills`, from their forks with Atlas edits (branch `atlas`, pinned by commit in `src/manifest.json`). Where both packs had a skill for the same job, one assembled skill replaced them: `tdd`, `review-code`, `implement`, `to-spec`, `diagnosing-bugs`. `launch-check`, `simplify-code` and `pr` are assembled from Osmani's skills and commands. The language reviewer agents are adapted from the ECC pack of Affaan Mustafa. The flows, the router and `sdlcsb-setup` are the pack's own. Atlas support means: Atlas as a tracker (notes in a vault) and LikeC4 plan and fact diagrams used in planning, implementation and review (section 5). GitHub and GitLab trackers work without Atlas.
 
 **Base model: the workspace.**
 
@@ -129,7 +129,7 @@ The 15 flows and the router are in section 3, the agents are below the tables.
 |---|---|---|
 | `review-code` | One review per task by fresh-context reviewers, one per axis (standards, spec, security, architecture, simplicity) and one per language; a small change gets standards, spec, security and simplicity. Critical and Required findings are fixed on top without a second review; a report-only mode changes nothing (section 6) | At the end of implement; called by the flows (section 6) |
 | `launch-check` | Parallel code, security, test and language reviewers and the pre-launch checklist with the security checklist of security-and-hardening, merged into a go or no-go with a rollback plan; with a review record of the task it takes its findings and starts no reviewer (section 6) | Before production |
-| `pr` | Writes a pull request body: the smallest visual, before and after evidence, reversibility | When a pull request is written |
+| `pr` | Writes the title and body of a pull request: what the change brings and why, with no diagrams, test reports or risk ratings | When a pull request is written |
 | `retro` | Retrospective of a session: what to change in the agent environment (checks, standards, pointers) so the next run goes better | End of a session |
 
 ### On-ramps
@@ -674,7 +674,7 @@ flowchart TD
 | 2 | `review-code` | Read the review record of the task. No record: review since the commit before the first one of the task. Commits after it other than the fixes of its findings: review of those commits only. Otherwise no review runs. | main session, reviewers in fresh subagents |
 | 3 | `launch-check` | Given the review record: its checklist and the go or no-go decision with a rollback plan. | main session |
 | | **Stop** | Gate 1: you answer go or no-go | you |
-| 4 | `pr` | The pull request body with the smallest visual, before and after evidence, reversibility. Push it and open it only as far as the Git workflow block or your git answer allows. | a subagent writes the body; push and open in the main session |
+| 4 | `pr` | The title and body of the pull request: what the change brings and why. Push it and open it only as far as the Git workflow block or your git answer allows. | main session |
 | | **Stop** | Gate 2: you review the body; merging is yours | you |
 | 5 | - | Tag the release in the format of the Tags line of the Git workflow block or of your git answer, only when the block or you say to tag. | main session |
 | 6 | `retro` | What to change in the agent environment for the next task. | main session |
