@@ -4,7 +4,7 @@
 
 - `simplify-code` is a step again, in every task after the last step of the code and before the review, and it applies its changes itself. The simplicity axis of `review-code` is gone.
 - `simplify-code` runs in one fresh subagent that gets pointers only. Full form: four searchers look for repeats of what the project already has, needless complexity, wasted work and a fix in the wrong place. Short form, in `flow-code-fix`: one pass over the list of opportunities, no searchers. Findings are applied one at a time with the tests of the touched place; the full suite runs once at the end.
-- `review-code` still fixes Critical and Required findings by itself, then shows every finding of every reviewer and every question, and stops until the user decides on what is open.
+- `review-code` still fixes Critical and Required findings by itself, then shows every finding of every reviewer and every question, and stops until the user decides on what is open. After fixes it runs only the tests of the touched places; the full suite runs once before the task is reported done.
 - The start agreement names every point where the flow stops and waits for the user, the decision on the review findings included.
 - Building means compiling: a package, a bundle or an installer is made only when the user asks for it or after every step of the flow, and earlier only when the check of a step needs it.
 

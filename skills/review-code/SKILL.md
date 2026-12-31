@@ -130,7 +130,7 @@ Within a report, order findings by leverage: correctness and security first, the
 
 Severities: **Critical** blocks (security hole, data loss, broken functionality); **Required** must be addressed before merge; **Optional** is worth considering; **Nit** is minor and may be ignored.
 
-In report-only mode return the aggregated report and stop here. Otherwise fix the Critical and Required findings in this session without asking, commit the fixes on top, run the tests and the typecheck and compile. The fixes get no second review. A listed rule with no test gets its test here: the user has approved it. Any other test is added or deleted only on the user's answer: each added test that is not on the list and each rule the list misses is a question in the report. A Critical or Required finding you cannot fix or disagree with stays open. Leave Optional and Nit as they are: the user decides on them in step 7.
+In report-only mode return the aggregated report and stop here. Otherwise fix the Critical and Required findings in this session without asking, commit the fixes on top, compile, and run the typecheck and only the tests of the places the fixes touch, never the full suite. The fixes get no second review. A listed rule with no test gets its test here: the user has approved it. Any other test is added or deleted only on the user's answer: each added test that is not on the list and each rule the list misses is a question in the report. A Critical or Required finding you cannot fix or disagree with stays open. Leave Optional and Nit as they are: the user decides on them in step 7.
 
 Git follows the `### Git workflow` block in the agent file over this skill's defaults; with no such block and no git answer from the calling flow, ask the user once, before the first git action of the run, whether to commit, push, open a PR or MR, and tag (when tagging, also the tag format).
 
@@ -142,7 +142,7 @@ Show the user the whole review in one message, after the fixes and before anythi
 - every question a reviewer raised for the user;
 - when `simplify-code` ran before the review, what it changed and what it skipped.
 
-You do not decide what matters: drop nothing, and do not fold findings into a summary such as "a few small remarks". Then stop and ask the user to decide on every open finding and question; silence is not a decision. Do what they chose, commit it, run the tests and the typecheck and compile. With nothing open, show the report and go on.
+You do not decide what matters: drop nothing, and do not fold findings into a summary such as "a few small remarks". Then stop and ask the user to decide on every open finding and question; silence is not a decision. Do what they chose and commit it, with the same checks as in step 6. With nothing open, show the report and go on.
 
 ### 8. Record
 
